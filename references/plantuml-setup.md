@@ -1,0 +1,79 @@
+# PlantUML: установка и оформление
+
+**Агент:** открывай при **рендере** (`skinparam`, темы, JAR, Docker, расширение IDE) или **текстовом выводе** `-txt`/`-utxt` и **UTF-8** для кириллицы. Режимы ответа и контракты — корневой `SKILL.md`; логика веток и чеклист — [sequence-troubleshooting.md](sequence-troubleshooting.md).
+
+Конспект по оформлению и запуску рендера; пути к JAR, Docker и настройки IDE задавайте под среду команды.
+
+## Рендер sequence: типовые `skinparam`
+
+Имеет смысл держать один набор на документ или репозиторий.
+
+```plantuml
+@startuml
+skinparam BoxPadding 10
+skinparam SequenceMessageAlign center
+' Развёрнутые схемы часто добавляют:
+' skinparam shadowing false
+' skinparam backgroundColor white
+' skinparam defaultTextAlignment center
+Alice -> Bob: пример
+@enduml
+```
+
+## Встроенные темы
+
+```plantuml
+@startuml
+!theme cerulean
+' Ещё варианты: blueprint, plain, sketchy-outline, toy, vibrant
+Alice -> Bob: сообщение
+@enduml
+```
+
+Цвета активаций в sequence задаются на стрелках и в `activate #RRGGBB`, а не через блок `skinparam class { ... }` из class-диаграмм.
+
+## Установка
+
+1. **JRE** (нужна для `plantuml.jar` и многих плагинов).
+2. **GraphViz** (для части типов диаграмм): Windows `choco install graphviz`, macOS `brew install graphviz`, Linux `apt install graphviz`.
+3. **JAR** с plantuml.com, запуск: `java -jar plantuml.jar diagram.puml`.
+
+### Docker
+
+```bash
+docker run -d -p 8080:8080 plantuml/plantuml-server:jetty
+```
+
+Дальше в браузере: `http://localhost:8080`
+
+### VS Code / Cursor
+
+Расширение PlantUML, при использовании сервера:
+
+```json
+{
+  "plantuml.server": "http://localhost:8080"
+}
+```
+
+## Текстовый вывод (ASCII / Unicode)
+
+Для проверки схемы в терминале или CI без картинки:
+
+```bash
+java -Dfile.encoding=UTF-8 -jar /path/to/plantuml.jar -charset UTF-8 -utxt diagram.puml
+```
+
+`-utxt`, расширенный набор символов; `-txt`, более простой ASCII. Без `-charset UTF-8` и `-Dfile.encoding=UTF-8` кириллица в подписях часто превращается в кракозябры при просмотре. Готовые `.utxt`/`.atxt` удобно хранить рядом с `.puml` только если команда договорённости в проекте это допускает.
+
+**JAR:** не клади большой `plantuml.jar` в корень репозитория без явного решения команды, оформи путь (инструменты вне git, Docker, пакетный менеджер) и `.gitignore`.
+
+## Расширения файлов
+
+| Расширение | Назначение |
+| --- | --- |
+| `.puml` | обычно |
+| `.plantuml` | альтернатива |
+| `.pu` | короткое |
+| `.iuml` | фрагменты для `!include` |
+| `.utxt` / `.atxt` | результат `-utxt` / `-txt` (опционально) |
