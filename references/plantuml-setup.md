@@ -1,12 +1,12 @@
 # PlantUML: установка и оформление
 
-**Агент:** открывай при **рендере** (`skinparam`, темы, JAR, Docker, расширение IDE) или **текстовом выводе** `-txt`/`-utxt` и **UTF-8** для кириллицы. Режимы ответа и контракты — корневой `SKILL.md`; логика веток и чеклист — [sequence-troubleshooting.md](sequence-troubleshooting.md).
+Рендер (`skinparam`, темы, JAR, Docker, расширение IDE), текстовый вывод `-txt`/`-utxt`, UTF-8 для кириллицы.
 
 Конспект по оформлению и запуску рендера; пути к JAR, Docker и настройки IDE задавайте под среду команды.
 
 ## Рендер sequence: типовые `skinparam`
 
-Имеет смысл держать один набор на документ или репозиторий.
+Имеет смысл держать один набор на документ или на проект.
 
 ```plantuml
 @startuml
@@ -38,6 +38,8 @@ Alice -> Bob: сообщение
 2. **GraphViz** (для части типов диаграмм): Windows `choco install graphviz`, macOS `brew install graphviz`, Linux `apt install graphviz`.
 3. **JAR** с plantuml.com, запуск: `java -jar plantuml.jar diagram.puml`.
 
+**Проверка синтаксиса без картинки:** `java -jar plantuml.jar -checkonly diagram.puml` (код 0, если ошибок нет). Имеет смысл перед сдачей правок в **normalize** и при «Syntax Error» в IDE. Версию JAR держи согласованной с командой или CI. Успешный `-checkonly` не заменяет проверку полос по PNG (`sequence-activation-stack.md`, §8).
+
 ### Docker
 
 ```bash
@@ -66,7 +68,7 @@ java -Dfile.encoding=UTF-8 -jar /path/to/plantuml.jar -charset UTF-8 -utxt diagr
 
 `-utxt`, расширенный набор символов; `-txt`, более простой ASCII. Без `-charset UTF-8` и `-Dfile.encoding=UTF-8` кириллица в подписях часто превращается в кракозябры при просмотре. Готовые `.utxt`/`.atxt` удобно хранить рядом с `.puml` только если команда договорённости в проекте это допускает.
 
-**JAR:** не клади большой `plantuml.jar` в корень репозитория без явного решения команды, оформи путь (инструменты вне git, Docker, пакетный менеджер) и `.gitignore`.
+**JAR:** не клади большой `plantuml.jar` в корень дерева проекта под VCS без явного решения команды; оформи путь (инструменты вне VCS, Docker, пакетный менеджер) и исключения для бинарников.
 
 ## Расширения файлов
 

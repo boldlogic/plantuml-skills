@@ -1,10 +1,6 @@
 # Sequence в PlantUML: синтаксис
 
-**Агент:** открывай этот файл, когда нужно **подтвердить форму** конструкции (участник, стрелка, `alt`, `++`/`--`, `par`, `note`, `autonumber`, …). Не отсюда бери режимы `generate`/`review`/`normalize`, они только в корневом `SKILL.md`.
-
-Если схема не рендерится или логика веток подозрительна: сначала [sequence-troubleshooting.md](sequence-troubleshooting.md). Готовые крупные куски сюжета: [sequence-patterns.md](sequence-patterns.md). Установка и `-utxt`: [plantuml-setup.md](plantuml-setup.md).
-
-Блоки кода ниже — **учебные обрезки** (без полной преамбулы из корневого `SKILL.md`, не всегда с `autonumber`); каждый фрагмент иллюстрирует одну конструкцию. Итоговые диаграммы — по `SKILL.md` и [sequence-patterns.md](sequence-patterns.md).
+Норматив по **форме** конструкций: участник, стрелка, `alt`, `++`/`--`, `par`, `note`, `autonumber`, … Фрагменты ниже учебные, без полной преамбулы и не всегда с `autonumber`. Итоговую диаграмму собирай по контракту в `SKILL.md` и по выдержкам в `sequence-patterns.md`.
 
 ## Участники
 
@@ -153,7 +149,7 @@ Bob --> Alice: второй
 @enduml
 ```
 
-Формат номеров (цвет, префикс) задаётся аргументами `autonumber`, пример с префиксом см. [sequence-patterns.md](sequence-patterns.md), выдержка 2.
+Формат номеров (цвет, префикс) задаётся аргументами `autonumber`; пример с префиксом — выдержка **2** в `sequence-patterns.md`.
 
 ## Сквозной мини-пример
 
