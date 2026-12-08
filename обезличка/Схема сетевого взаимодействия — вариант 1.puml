@@ -1,0 +1,125 @@
+@startuml net_variant_1
+
+title Схема сетевого взаимодействия вариант 1
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam DefaultTextAlignment center
+
+package "Внешний контур" as ext #pink {
+  cloud "**Реестр**\nregistry.example.com" as EFRSB
+  cloud "**СудРеестр**\nftp.example.com\nСейчас не используется" as court #LightGray
+}
+
+package "DMZ" as DMZ #honeydew {
+  package "**шлюз периметра**" as DP {
+    rectangle "Multi-Protocol Gateway: Реестр для нового загрузчика" as MPGW
+    rectangle "Multi-Protocol Gateway: СудРеестр" as MPGW2
+  }
+}
+
+package "LAN" {
+  rectangle "**REGCORE**\nСтарый модуль загрузки\n\n(старая шина интеграции)" as WBI #LightCyan
+  rectangle "**RegistryLoadModule**\nНовый модуль загрузки\n\n(шина интеграции)" as IIB
+  rectangle "**MQ очереди**\n\n(очередь сообщений)" as MQ
+  rectangle "**обработчики очереди**" as HMQ
+  rectangle "**Ядро.Банкроты**" as EQ
+}
+
+note top of DMZ
+Вариант 1: старый загрузчик подключается к тому же существующему MPGW, что и новый загрузчик.
+
+Плюсы:
+* шлюз: политики, контроль вызовов
+* относительно мало работ: конфиг, mTLS, сетевой доступ
+* один общий MPGW на Реестр
+* выходной IP к Реестру тот же, что у нового загрузчика — возможно, без смены whitelist
+
+Минусы:
+* нет ГОСТ-шифрования канала
+* общий MPGW: узкое место и единая точка отказа для обоих загрузчиков
+
+Риски:
+* могут потребоваться доработки политик MPGW под трафик старого загрузчика
+end note
+
+note left of WBI #LightCyan
+Старый модуль получения
+судебных банкротов ФЛ/ИП/ЮЛ
+из Реестра и передачи данных в ядро:
+* запрос на получение
+  списка должников из Реестра
+  GetListByPeriod
+* запрос списка сообщений
+  по должнику из Реестра
+  GetMessagesById
+
+* **Меняется URL в конфиге**
+* **В случае с mTLS до DP нужно серты**
+end note
+
+note left of IIB
+Новый модуль получения судебных
+и внесудебных банкротов ФЛ
+из Реестра и передачи данных в ядро:
+* запрос на получение
+  списка должников из Реестра
+  GetListByPeriod
+* запрос списка сообщений
+  по должнику из Реестра
+  GetMessagesById
+* Потоки в СудРеестр отключены
+end note
+
+note right of DMZ
+другая сеть, поэтому нужна заявка
+end note
+
+note right of MPGW
+* должен обязательно знать,
+  на какие адреса маршрутизировать запросы.
+* В настройках задаются политики:
+  чтобы запрос попал в мэтчинг,
+  объем запроса и ответа,
+  проверки SQL inj,
+  проверки антивируса и т.д.
+* все запросы, не попавшие в политику, отклоняются
+end note
+
+note left of MPGW2
+Трафик не направляется
+end note
+
+note left of EFRSB
+Есть белый список IP:
+адрес должен соответствовать перечню IP-адресов,
+разрешенных для пользователя
+
+На стороне Реестра ГОСТ сейчас не поддерживается
+end note
+
+note left of ext
+из DMZ во внешку тоже нужны
+отдельные сетевые доступы
+end note
+
+IIB --> MPGW : вызов адреса на шлюз,\nа не целевого адреса\nDigest auth от Реестра\nmTLS для DP
+WBI -[#green]-> MPGW : вызов адреса на шлюз,\nа не целевого адреса\nDigest auth от Реестра\nmTLS для DP
+MPGW --> EFRSB : вызов\n(SOAP+HTTPS)\nDigest auth
+
+' СудРеестр: потоки отключены
+IIB -[#Red,dashed]-> MPGW2 : не используется
+MPGW2 -[#Red,dashed]-> court : не используется
+
+WBI -left-> MQ : данные о банкротах из Реестра
+IIB -left-> MQ : данные о банкротах из Реестра
+MQ -right-> HMQ : получение сообщений о банкротах
+HMQ -left-> EQ : Сохранение данных о банкротах
+
+legend right
+  Зелёная стрелка: новый путь старого загрузчика к общему MPGW.
+  Красный пунктир: путь не используется (СудРеестр).
+end legend
+
+@enduml

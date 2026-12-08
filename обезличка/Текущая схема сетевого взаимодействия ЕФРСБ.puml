@@ -1,0 +1,98 @@
+@startuml net
+
+title Текущая схема сетевого взаимодействия с Реестром (AS-IS)
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam DefaultTextAlignment center
+
+package "Внешний контур" as ext #pink {
+  cloud "**Реестр**\nhttp://registry.example.com" as EFRSB
+  cloud "**СудРеестр**\nftp.example.com\n\"Сейчас не используется\"" as court #LightGray
+}
+
+package "DMZ" as DMZ #honeydew {
+  package "**шлюз периметра**" as DP {
+    rectangle "Multi-Protocol Gateway: Реестр для нового загрузчика" as MPGW
+    rectangle "Multi-Protocol Gateway: СудРеестр" as MPGW2
+  }
+}
+
+package "LAN" {
+  rectangle "**REGCORE**\nСтарый модуль загрузки\n(старая шина интеграции)" as WBI
+  rectangle "**RegistryLoadModule**\nНовый модуль загрузки\n(шина интеграции)" as IIB
+  rectangle "**MQ очереди**\n(очередь сообщений)" as MQ
+  rectangle "**обработчики очереди**" as HMQ
+  rectangle "**Ядро.Банкроты**" as EQ
+}
+
+note left of WBI
+Старый модуль получения
+судебных банкротов ФЛ/ИП/ЮЛ
+из Реестра и передачи данных в ядро:
+* запрос на получение
+  списка должников из Реестра
+  GetListByPeriod
+* запрос списка сообщений
+  по должнику из Реестра
+  GetMessagesById
+end note
+
+note left of IIB
+Новый модуль получения судебных
+и внесудебных банкротов ФЛ
+из Реестра и передачи данных в ядро:
+* запрос на получение
+  списка должников из Реестра
+  GetListByPeriod
+* запрос списка сообщений
+  по должнику из Реестра
+  GetMessagesById
+* Потоки в СудРеестр отключены
+end note
+
+note left of DMZ
+другая сеть, поэтому нужна заявка
+end note
+
+note top of MPGW
+* должен обязательно знать,
+  на какие адреса маршрутизировать запросы.
+* В настройках задаются политики:
+  чтобы запрос попал в мэтчинг,
+  объем запроса и ответа,
+  проверки SQL inj,
+  проверки антивируса и т.д.
+* все запросы, не попавшие в политику, отклоняются
+end note
+
+note left of EFRSB
+Есть белый список IP:
+адрес должен соответствовать перечню IP-адресов,
+разрешенных для пользователя
+end note
+
+note left of ext
+из DMZ во внешку тоже нужны
+отдельные сетевые доступы
+end note
+
+WBI --> EFRSB : прямой вызов\n(SOAP+HTTPS)\nDigest auth
+IIB --> MPGW : вызов адреса на шлюз,\nа не целевого адреса\nDigest auth от Реестра\nmTLS для DP
+MPGW --> EFRSB : вызов\n(SOAP+HTTPS)\nDigest auth
+
+' Потоки СудРеестра отключены (визуально: красный пунктир)
+IIB -[#Red,dashed]-> MPGW2 : не используется
+MPGW2 -[#Red,dashed]-> court : не используется
+
+WBI -left-> MQ : данные о банкротах из Реестра
+IIB -left-> MQ : данные о банкротах из Реестра
+MQ -right-> HMQ : получение сообщений о банкротах
+HMQ -left-> EQ : Сохранение данных о банкротах
+
+legend right
+  Красный пунктир: путь не используется (СудРеестр).
+end legend
+
+@enduml

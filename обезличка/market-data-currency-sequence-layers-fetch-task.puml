@@ -1,0 +1,184 @@
+@startuml market_data_currency_sequence_layers_fetch_task
+title market-data-currency: FetchOneNewTask по слоям (воркер, сервис, кэш, репозиторий, ЦБ)
+
+autonumber
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam BoxPadding 10
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam SequenceLifeLineBorderColor #555555
+skinparam SequenceLifeLineBorderThickness 2
+skinparam SequenceParticipantBorderThickness 1.5
+
+box "workers" #FFF8E1
+  participant "Фоновый воркер\ncurrency_tasks_fetcher" as worker
+end box
+
+box "service" #E8F5E9
+  participant "Service" as svc
+end box
+
+box "промежуточный слой в памяти" #E1F5FE
+  participant "Репозиторий действий с буфером" as acache
+end box
+
+box "repository" #E8EAF6
+  participant "Repository" as repo
+end box
+
+box "хранилище" #E0F2F1
+  database "MS SQL" as ms
+end box
+
+box "исходящий HTTP" #F3E5F5
+  participant "requestplanner\n(pkg/transport)" as rplan
+  participant "Client\n(ретраи, метрики)" as hcli
+end box
+
+box "внешняя система" #FFEBEE
+  participant "ЦБ РФ\n(HTTP)" as cbr
+end box
+
+worker -> svc : тик воркера, FetchOneNewTask(ctx)
+activate svc #E8F5E9
+
+svc -> repo : FetchOneNewTask, одна новая задача
+activate repo #E8EAF6
+repo -> ms : SELECT ..., UPDATE статуса in_progress
+activate ms #E0F2F1
+
+alt задачи нет (ErrNotFound)
+  ms --> repo : пустой результат, задача не взята
+  repo --> svc-- : ErrNotFound
+  deactivate repo
+  svc --> worker : nil, выход без работы
+  deactivate svc
+else задача взята
+  ms --> repo--++ : строка задачи, статус обновлён
+  repo --> svc--++ : scheduler.Task (id, action_id, ...)
+
+  svc -> acache : GetAction(action_id)
+  activate acache #E1F5FE
+  alt данные уже в памяти по ключу
+    acache --> svc : scheduler.Action из памяти
+  else промах, чтение из БД
+    acache -> repo : SelectAction(id)
+    activate repo #E8EAF6
+    repo -> ms : SELECT действия по id
+    activate ms #E0F2F1
+    ms --> repo-- : строка действия
+    repo --> acache-- : Action, загрузка завершена
+    note right of acache: Set(key), TTL из конфига
+    acache --> svc-- : Action после записи в буфер
+  end
+
+  svc -> repo : SelectRequestPlan(action_id)
+  activate repo #E8EAF6
+  repo -> ms : SELECT endpoint, параметры плана
+  activate ms #E0F2F1
+  ms --> repo-- : сырой RequestPlan
+  repo --> svc-- : requestplan.RequestPlan
+
+  svc -> repo : SelectTaskParams(task_id)
+  activate repo #E8EAF6
+  repo -> ms : SELECT коды и значения параметров задачи
+  activate ms #E0F2F1
+  ms --> repo-- : список TaskParam
+  repo --> svc-- : параметры как map для резолва
+
+  loop по параметрам плана: fillPlanForTask / resolveParamValue
+    opt нужен внешний код (ExtCodeTypeId)
+      svc -> repo : SelectExternalCodeByCurrency(валюта, тип, action_id)
+      activate repo #E8EAF6
+      repo -> ms : JOIN справочников внешних кодов
+      activate ms #E0F2F1
+      ms --> repo-- : строка кода ЦБ
+      repo --> svc-- : подставляемое значение параметра
+    end
+  end
+
+  svc -> rplan : PrepareRequest(resolvedPlan)
+  activate rplan #F3E5F5
+  rplan --> svc-- : собранный http.Request (URL, query, body)
+
+  svc -> hcli : SendWithRetry(req, retryCount из плана)
+  activate hcli #F3E5F5
+  hcli -> cbr : HTTP по методу плана (GET/POST ...)
+  activate cbr #FFEBEE
+  cbr --> hcli-- : ответ ЦБ (статус, тело)
+  hcli --> svc-- : statusCode, body, число attempts
+
+  alt ошибка транспорта или statusCode != 200 после ретраев
+    svc -> repo : UpdateTaskStatus(task_id, ошибка, текст)
+    activate repo #E8EAF6
+    repo -> ms : UPDATE статуса задачи
+    activate ms #E0F2F1
+    ms --> repo-- : OK
+    repo --> svc-- : запись статуса завершена
+    svc --> worker : error, воркер залогирует и переживёт тик
+    'deactivate svc
+  else ответ 200 OK
+    svc -> svc : handleResponse(код действия, тело, task_id, params)
+
+    alt ActionCodeCbrCurrencyList
+      svc -> svc : ParseCurrenciesXML(body)
+      svc -> repo : MergeCurrencies(список валют)
+      activate repo #E8EAF6
+      repo -> ms : MERGE в справочник валют
+      activate ms #E0F2F1
+      ms --> repo-- : OK
+      repo --> svc-- : валюты сохранены
+      svc -> repo : MergeExternalCodes(внешние коды)
+      activate repo #E8EAF6
+      repo -> ms : MERGE внешних кодов
+      activate ms #E0F2F1
+      ms --> repo-- : OK
+      repo --> svc-- : коды сохранены
+    else ActionCodeCbrRatesToday
+      svc -> svc : ParseFxRatesXML(body)
+      svc -> repo : MergeFxCBRRates(курсы на дату)
+      activate repo #E8EAF6
+      repo -> ms : UPSERT курсов ЦБ
+      activate ms #E0F2F1
+      ms --> repo-- : OK
+      repo --> svc-- : курсы сохранены
+    else ActionCodeCbrHistoricalRates
+      svc -> repo : SelectCurrency(char_code из params)
+      activate repo #E8EAF6
+      repo -> ms : SELECT валюты по буквенному коду
+      activate ms #E0F2F1
+      ms --> repo-- : валюта с ISO numeric
+      repo --> svc-- : models.Currency
+      svc -> svc : ParseFxRateDynamicXML(body, iso_numeric)
+      svc -> repo : MergeFxCBRRates(динамика)
+      activate repo #E8EAF6
+      repo -> ms : UPSERT исторических курсов
+      activate ms #E0F2F1
+      ms --> repo-- : OK
+      repo --> svc-- : ряд сохранён
+    end
+
+    alt ошибка парсера XML или записи в БД
+      svc -> repo : UpdateTaskStatus(task_id, ошибка, текст)
+      activate repo #E8EAF6
+      repo -> ms : UPDATE статуса задачи
+      activate ms #E0F2F1
+      ms --> repo-- : OK
+      repo --> svc-- : статус ошибки записан
+      svc --> worker : error
+      'deactivate svc
+    else сценарий завершён успешно
+      svc -> repo : UpdateTaskStatus(task_id, completed, "")
+      activate repo #E8EAF6
+      repo -> ms : UPDATE статуса выполнено
+      activate ms #E0F2F1
+      ms --> repo-- : OK
+      repo --> svc-- : финальный статус записан
+      svc --> worker : nil, задача закрыта
+      deactivate svc
+    end
+  end
+end
+
+@enduml

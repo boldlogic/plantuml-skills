@@ -1,0 +1,124 @@
+@startuml er_default_module_core
+' ai-generated-delusions
+title Ядро модели модуля дефолтов
+
+hide circle
+skinparam linetype ortho
+
+entity "Справочник критериев" as dict {
+  * **id** : uuid <<PK>>
+  --
+  * code : varchar
+  * kind : varchar
+  * name : varchar
+  * default_monitoring_days : int
+  * is_active : boolean
+}
+
+entity "Соответствие события и критерия" as map {
+  * **id** : uuid <<PK>>
+  --
+  * source_event_type : varchar
+  * **criterion_id** : uuid <<FK>>
+}
+
+entity "Контрагент" as cp {
+  * **id** : uuid <<PK>>
+  --
+  * external_id : varchar
+  * name : varchar
+  is_resident : boolean
+  is_active : boolean
+}
+
+entity "Группа контрагентов" as grp {
+  * **id** : uuid <<PK>>
+  --
+  * external_group_id : varchar
+  * name : varchar
+}
+
+entity "Членство в группе" as mem {
+  * **counterparty_id** : uuid <<FK>>
+  * **group_id** : uuid <<FK>>
+  --
+  * valid_from : date
+  valid_to : date
+}
+
+entity "Событие дефолта" as ev {
+  * **id** : uuid <<PK>>
+  --
+  * **counterparty_id** : uuid <<FK>>
+  * **criterion_id** : uuid <<FK>>
+  * status : varchar
+  identified_on : date
+  confirmed_on : date
+  rg_decision_no : varchar
+  rg_decision_on : date
+}
+
+entity "Период дефолта" as per {
+  * **id** : uuid <<PK>>
+  --
+  * **counterparty_id** : uuid <<FK>>
+  * started_on : date
+  ended_on : date
+  is_technical : boolean
+}
+
+entity "Срабатывание критерия" as crit {
+  * **id** : uuid <<PK>>
+  --
+  * **counterparty_id** : uuid <<FK>>
+  * **criterion_id** : uuid <<FK>>
+  * **period_id** : uuid <<FK>>
+  * **event_id** : uuid <<FK>>
+  * status : varchar
+  started_on : date
+  ended_on : date
+  is_technical : boolean
+}
+
+entity "Результат расчёта просрочки" as dpd {
+  * **id** : uuid <<PK>>
+  --
+  * **counterparty_id** : uuid <<FK>>
+  * on_date : date
+  * pdd : date
+  * dpd_days : int
+  * overdue_amount : numeric
+}
+
+entity "Состояние на дату" as st {
+  * **counterparty_id** : uuid <<FK>>
+  * **on_date** : date <<PK>>
+  --
+  * status : varchar
+  * **period_id** : uuid <<FK>>
+}
+
+entity "Журнал ручных вводов" as log {
+  * **id** : uuid <<PK>>
+  --
+  * **counterparty_id** : uuid <<FK>>
+  * actor_role : varchar
+  * action : varchar
+  * at : timestamp
+}
+
+dict ||--o{ map
+dict ||--o{ crit
+cp ||--o{ ev
+cp ||--o{ crit
+cp ||--o{ per
+cp ||--o{ dpd
+cp ||--o{ st
+cp ||--o{ log
+cp ||--o{ mem
+grp ||--o{ mem
+per ||--o{ crit
+ev ||--o| crit
+per ||--o{ st
+
+@enduml

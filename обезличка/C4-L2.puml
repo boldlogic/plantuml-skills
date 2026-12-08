@@ -1,0 +1,76 @@
+@startuml "C4-L2. Container - Portfolio Lens"
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_TOP_DOWN()
+
+TITLE Container - Portfolio Lens
+
+Person(user, "Клиент", "Пользователь Portfolio Lens")
+
+System_Ext(cbr, "ЦБ РФ", "HTTP/XML: курсы валют и справочник")
+System_Ext(quik_term, "QUIK Terminal", "Торговый терминал брокера, экспорт таблиц в БД по ODBC")
+System_Ext(tinkoff_api, "Tinkoff Invest API", "HTTPS: счета, позиции, инструменты")
+
+ContainerDb(mssql, "SQL Server", "Microsoft SQL Server", "Схемы:\n- dbo - задачи, курсы ЦБ, FX\n- quik - лимиты, котировки, инструменты")
+
+ContainerDb(pg_tinkoff, "PostgreSQL (tinkoff)", "PostgreSQL", "Снимки позиций и котировок Tinkoff")
+ContainerDb(redis_pf, "Redis (portfolio)", "Redis", "Кэш read-модели portfolio-service\nХранилище service-registry (ключи инстансов)")
+
+Container_Boundary(pl, "Portfolio Lens") {
+    Container(tm, "task-manager", "Go", "Постановка задач в dbo.tasks, HTTP API")
+    Container(ins, "instruments", "Go", "Инструменты, привязка котировок, справочники")
+    Container(pf, "quik-portfolio", "Go", "Лимиты QUIK, портфель QUIK, gRPC к лимитам и котировкам")
+    Container(mdc, "market-data-currency", "Go", "Задачи ЦБ, XML, кросс-курсы, gRPC к курсам")
+    Container(tc, "tinkoff-connector", "Java", "Синхронизация с Tinkoff API, HTTP и gRPC")
+    Container(ps, "portfolio-service", "Go", "Свод QUIK + Tinkoff, HTTP API, Redis")
+    Container(web, "portfolio-web", "Next.js", "UI и BFF, server fetch к portfolio-service")
+    Container(web_proxy, "portfolio-web-proxy", "Nginx", "Внешний HTTPS-вход к portfolio-web")
+    Container(sr, "service-registry", "Go", "Регистрация инстансов, heartbeat, snapshot топологии")
+
+    Lay_R(tm, mdc)
+    Lay_R(mdc, ins)
+    Lay_R(ins, pf)
+    Lay_D(web_proxy, web)
+}
+
+
+Rel_D(user, web_proxy, "браузер", "HTTPS")
+Rel_D(web_proxy, web, "SSR и BFF", "HTTP")
+Rel_D(web, ps, "GET /api/v1/..., /health", "HTTPS/mTLS")
+
+Rel_D(user, tm, "Задачи на загрузку ЦБ", "HTTPS/mTLS")
+Rel_D(user, mdc, "Справочник валют", "HTTPS/mTLS")
+Rel_D(user, ins, "Борды и площадки", "HTTPS/mTLS")
+Rel_D(user, pf, "Портфель и лимиты QUIK", "HTTPS/mTLS")
+
+Rel_R(mdc, cbr, "Курсы и справочник", "HTTP/XML")
+Rel_L(quik_term, mssql, "Лимиты, деньги, котировки", "ODBC")
+Rel_R(tc, tinkoff_api, "Синхронизация", "HTTPS")
+
+Rel_D(tm, mssql, "dbo.tasks", "TCP")
+Rel_D(mdc, mssql, "задачи, курсы, котировки", "TCP")
+Rel_D(ins, mssql, "котировки, инструменты", "TCP")
+Rel_D(pf, mssql, "лимиты, портфель", "TCP")
+
+Rel_D(tc, pg_tinkoff, "чтение и запись", "TCP")
+Rel_D(ps, redis_pf, "кэш read-модели", "TCP")
+Rel_D(sr, redis_pf, "состояние инстансов", "TCP")
+
+Rel(ps, pf, "Лимиты и котировки", "gRPC")
+Rel(ps, mdc, "Курсы", "gRPC")
+Rel(ps, tc, "Позиции Tinkoff", "HTTP")
+Rel(ps, sr, "snapshot топологии", "HTTPS/mTLS")
+
+Rel(tm, sr, "регистрация, heartbeat", "HTTPS/mTLS")
+Rel(mdc, sr, "регистрация, heartbeat", "HTTPS/mTLS")
+Rel(ins, sr, "регистрация, heartbeat", "HTTPS/mTLS")
+Rel(pf, sr, "регистрация, heartbeat", "HTTPS/mTLS")
+
+note bottom of mssql
+  Сервисы вокруг QUIK связаны через общую БД.
+  portfolio-service вызывает quik-portfolio, market-data-currency и tinkoff-connector, пишет снимок в Redis и опционально читает адреса из service-registry.
+end note
+
+SHOW_LEGEND()
+
+@enduml

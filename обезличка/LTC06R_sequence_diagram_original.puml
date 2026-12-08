@@ -1,0 +1,281 @@
+@startuml
+autonumber
+participant MOD04R as "Функция MOD04R/MOD11R"
+participant MOD06R as "Функция MOD06R"
+participant cache as "Кэш"
+collections Programs as "Программы БП"
+collections Programs2 as "Программы \nпараметров \nшаблонов"
+database db as "БД Ядро"
+
+MOD04R->MOD06R: Запрос на подбор счетчиков (args=xml)
+note over MOD06R
+Например:
+<ARG CLIENT=... CL_TYPE="AA" 
+DATE=... CCY="RUR" ACCOUNT=... 
+CARD="207893386" TRN=... CHN="MPC" 
+ACC_TYPE="EE" TRN_TYPE="000001" 
+SUM="1100" CCY_TRN="RUR" CNTR="RU" 
+ATM="1" CRD_TYPE="D" CRD_KIND="NH" 
+SCON="PDRR" UID="CI" RCAT="ATM" 
+PKG_SRV="T04" AGREE="PDRR"/>
+end note
+activate MOD06R
+
+==1. Подготовка==
+MOD06R->db: Проверить актуальность кэша по настройке
+activate db
+db-->MOD06R: Cache_upd
+deactivate db
+opt Кэш устарел или не проинициализирован
+    MOD06R->cache: Обновить кэш справочников
+    activate cache
+    cache->db: Прочитать справочники
+    activate db
+    db-->cache: Справочники
+    deactivate db
+    cache-->MOD06R: Кэш обновлен
+    deactivate cache
+end 
+
+
+note over MOD06R
+Кэшируются:
+* MDTPF Настройки шаблонов счетчиков
+* MDPPF Настройки параметров шаблонов
+* MDBPF Справочник бизнес-процессов
+* MD2LPF Настройка связи Шаблон-Бизнес-процесс
+end note
+
+MOD06R->MOD06R: Инициализация переменных
+note over MOD06R
+    * @IND =0
+    * @PRIOR =-1
+    * @NEW_PRIOR =0
+    * @LTTGRP =<<>> (группа лимита)
+    * @GRP => (группа параметров лимита)
+    * @CAT = @ARGS. {CAT}
+end note
+
+==2. Вариант А: Поиск шаблонов счетчиков по БП==
+loop Перебор активных БП из кэша
+MOD06R->Programs: Выполнить программу БП (функцию из MDBPF.MDBPRG) с аргументами
+activate Programs
+Programs->db: Проверка по условиям программы
+activate db
+note over Programs
+    Сравнение входных аргументов (args) с условиями программы
+    (например, по типу клиента, по типу счета и т.д.)
+    Поиск в БД по условиям
+end note
+db-->Programs: Результат проверки
+deactivate db
+Programs-->MOD06R: Результат (1=подходит, 0=не подходит)
+deactivate Programs
+alt Программа вернула "подходит" (flag=1)
+    note over MOD06R #lightblue
+        Прерывание цикла, выбран первый подходящий
+        Важно: нет ограничений, гарантирующих что условия бизнес-процессов не пересекаются.
+        БП должны быть настроены так, чтобы их условия не пересекались.
+    end note
+end
+end
+
+MOD06R->MOD06R: Определить заполнение категории во входных параметрах
+alt Не найден подходящий БП И нет категории
+MOD06R-->MOD04R: Пустой массив счетчиков
+deactivate MOD06R
+return
+else Найден подходящий БП ИЛИ указана категория
+alt Найден подходящий БП
+    MOD06R->cache: Найти действующие шаблоны счетчиков для БП (MDTPF)
+    activate cache
+    note over MOD06R
+        Поиск в таблице #MDTO3LF по условию:
+        MDTID = @LB2LLT, где @LB2LLT - значение таблицы #MD2LPF удовлетворяющие условию MD2LBP = @LBPID
+        и MDTDTS<PDATE и MDTDE>PDATE
+    end note
+    cache-->MOD06R: Список действующих шаблонов счетчиков, \nотсортированный по группе
+    deactivate cache
+end
+end
+
+==2. Вариант Б: Поиск шаблонов счетчиков по категории==
+alt Не найден подходящий БП ИЛИ указана категория
+MOD06R->MOD06R: Определить категорию лимита $CATNEW
+note over MOD06R
+Если @LTTGRP =<<>> и @CAT =<<>>, то будет возвращен пустой массив.
+Если @LTTGRP =<<>> и @CAT <> <<>>, то $CATNEW = @CAT.
+Если @LTTGRP <> <<>> и @CAT <> <<>>, то $CATNEW = @LTTGRP.
+end note
+alt @LTTGRP =<<>> и @CAT =<<>>
+MOD06R-->MOD04R: Пустой массив счетчиков
+deactivate MOD06R
+return
+end
+MOD06R->db: Найти группы лимитов по $CATNEW
+activate db
+note over MOD06R
+Поиск в LU2PF Категория-Группа по ключу LU2CAT = $CATNEW
+(может быть по категории или по группе)
+end note
+alt Запись не найдена
+db-->MOD06R: Ошибка "Категория не определена"
+MOD06R-->MOD04R: Ошибка
+deactivate MOD06R
+return
+else Запись найдена
+db-->MOD06R: Список групп лимитов
+deactivate db
+end
+
+loop Для каждой группы лимитов
+MOD06R->cache: Найти шаблоны счетчиков для группы лимитов (MDTPF)
+activate cache
+note over MOD06R
+    Поиск в таблице #MDTO2LF по условию:
+    по MDTGRP (группа лимитов)?
+    и MDTDTS<PDATE и MDTDE>PDATE
+end note
+cache-->MOD06R: Список действующих шаблонов счетчиков, \nотсортированный по группе
+deactivate cache
+end
+end
+
+==3. Подбор счетчиков по параметрам шаблонов==
+loop Для каждого действующего шаблона счетчика (записи MDTPF)\nперебор шаблонов сортировкой по группам
+==3.1. Обработка шаблона счетчика (MDTPF)==
+note over MOD06R #lightblue
+Новый шаблон/лимит=счетчик
+end note
+
+MOD06R->MOD06R: Проверить группу лимитов в шаблоне
+opt Новая группа (@LTTGRP <> MDTGRP, значит перешли к другой группе)
+note over MOD06R
+    Счетчик с новой группой лимитов
+    При смене группы сбрасываются приоритеты
+    * PRIOR=-1
+    * NEW_PRIOR=0
+    * @LTTGRP =MDTGRP
+end note
+end
+
+==3.1.1 Инд. шаблон счетчика==
+alt Индивидуальный лимит MDTTYP = 03
+MOD06R->db: Найти действующий индивидуальный счетчик
+activate db
+note over MOD06R
+    Поиск в в таблице MDIPF по условию MDILT (id лимита) = MD2LLT (id лимита)
+    и MDIPRM = ACCOUNT / AGREE / CLIENT
+    и MDIVAL = ARGS.ACCOUNT / ARGS.AGREE / ARGS.CLIENT
+    и PDATE >= MDIDTS и PDATE <= MDIDTE
+end note
+db-->MOD06R: Результат
+deactivate db
+alt Индивид счетчик найден
+    MOD06R->MOD06R: Проверить уровень индивидуального счетчика \nпо значению MDIVAL
+    opt MDIVAL=ARGS.ACCOUNT / AGREE / CLIENT
+        MOD06R->MOD06R: Установить счетчику новый приоритет
+        note over MOD06R
+            1. При обработке по БП (сначала) @NEW_PRIOR 3/2/1 соответственно
+            2. При обработке по категории (затем) для ACCOUNT / AGREE / CLIENT @NEW_PRIOR всегда 3
+            т.е. инд. счетчик всегда имеет наивысший приоритет
+        end note
+    end
+else Инд. счетчик не найден
+    MOD06R-[#red]>MOD06R: Перейти к другому счетчику
+end
+end
+
+alt @PRIOR >= 0
+MOD06R-[#red]>MOD06R: Перейти к следующему шаблону счетчика \n(3.1. Обработка шаблона счетчика (MDTPF))
+else
+MOD06R->cache: Выбрать настройки параметров шаблонов \n (MDPPF), соответствующие шаблону счетчика
+activate cache
+note over MOD06R
+    1. При поиске по БП выбор из таблицы #MDP04LF, условие MDPLT = @LB2LLT
+    2. При поиске по категории из таблицы #MDPPF, условие MDPLT = MDTID
+end note
+cache-->MOD06R: Настройки параметров шаблона
+deactivate cache
+
+alt Настройки параметров шаблона найдены
+    loop Перебор настроек параметров шаблона\nКаждой найденной записи MDPPF
+        ==3.1.2.1 Обработка параметра общего шаблона (MDPPF)==
+        note over MOD06R #lightblue
+            Новый параметр шаблона
+        end note
+
+        MOD06R->MOD06R: Проверить группу параметра
+        opt @GRP <> MDPGRP
+            note over MOD06R #lightblue
+                Новая группа параметров шаблона
+            end note
+            MOD06R->MOD06R: Присвоить группу @GRP = MDPGRP
+        end
+
+        MOD06R->MOD06R: Проверить заполнение MDPPRM и MDPVAL \n(Код и значение параметра)
+        alt MDPPRM = @PRG
+            MOD06R->Programs2: Вызвать программу, указанную в MDPVAL
+            activate Programs2
+            Programs2-->MOD06R: Результат (Yes/No)
+            deactivate Programs2
+            alt Yes
+                MOD06R-[#red]>MOD06R: Перейти к следующему параметру текущего шаблона счетчика
+                note over MOD06R
+                    Это значит что параметр подходит?
+                end note
+            else No и лимита есть еще группа
+                MOD06R-[#red]>MOD06R: Перейти к следующей группе текущего шаблона счетчика
+                note over MOD06R
+                    Это значит что группа параметров не подходит?
+                end note
+            else No и лимита больше нет групп
+                MOD06R-[#red]>MOD06R: Перейти к следующему шаблону счетчика
+            end
+        else MDPPRM = «TRN_TYPE» or MDPPRM = «CHN» И определен параметр @CAT
+            MOD06R-[#red]>MOD06R: Перейти к следующему параметру текущего шаблона
+            note over MOD06R
+                Это значит что параметр подходит
+            end note
+        else MDPVAL = @ARGS. {MDPPRM} или MDPVAL = «@ALL»
+            MOD06R-[#red]>MOD06R: Перейти к следующему параметру текущего шаблона счетчика
+            note over MOD06R
+                Это значит что параметр подходит
+            end note
+        else @ARGS. {MDPPRM} не содержит значения MDPVAL для параметра MDPPRM
+            MOD06R-[#red]>MOD06R: Перейти к следующему шаблону счетчика
+            note over MOD06R
+                Шаблон не подходит
+            end note
+        end
+
+        alt Все параметры шаблона подходят
+            alt @PRIOR = -1
+                MOD06R->MOD06R: Добавить шаблон в результирующий список @LMT\nи присвоить переменной @PRIOR значение @NEW_PRIOR
+                MOD06R-[#red]>MOD06R: Перейти к следующему лимиту
+            else
+                MOD06R->MOD06R: Заменить последнее значение в списке @LMT на новое значение шаблона\nи присвоить переменной @PRIOR значение @NEW_PRIOR
+                MOD06R-[#red]>MOD06R: Перейти к следующему лимиту
+            end
+        else Не все параметры подходят
+            MOD06R-[#red]>MOD06R: Перейти к следующему параметру текущего шаблона
+        end
+    end
+else Настройки параметров шаблона не найдены
+    MOD06R-[#red]>MOD06R: Перейти к следующему шаблону счетчика
+    note over MOD06R
+        Шаблон не подходит
+    end note
+end
+end
+end
+
+MOD06R->MOD06R: Отсортировать список @LMT по группе и приоритету
+loop Для каждой группы лимитов
+MOD06R->MOD06R: Выбрать элемент с наивысшим приоритетом
+end
+MOD06R-->MOD04R: Подходящие счетчики (наивысший приоритет для каждой группы)
+deactivate MOD06R
+
+@enduml
+

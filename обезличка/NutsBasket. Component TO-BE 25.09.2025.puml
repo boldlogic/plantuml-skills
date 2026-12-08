@@ -1,0 +1,78 @@
+@startuml "FileStore - architecture AS-IS 25.09.2025"
+
+skinparam componentStyle uml2
+skinparam maxMessageSize 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultTextAlignment center
+'!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title "FileStore - архитектура TO-BE 25.09.2025"
+
+actor "Клиент" as Client
+actor "SRE" as SRE
+
+'package "Легенда:" as Legend {
+   ' component "Сервисы" as services <<application>> #lightblue
+    'component "Элементы сервисов" as module <<module>> #lavender
+    'queue "Очереди сообщений" as queue <<queue>> #aliceblue
+    'database "Базы данных" as db <<database>> #mistyrose
+    'storage "Файловые хранилища" as fs <<storage>> #honeydew
+'}
+
+
+package "FileStore" {
+    component "**Gate**\n\nОсновные функции:\n* Работа с файлами\n* Разбиение на чанки\n* <back:#FFF3B0>**Маршрутизация: origin/backup** </back>\n* Round Robin\n* События в Kafka\n* <back:#FFF3B0>**Регистрация/авторизация** </back>\n* <back:#FFF3B0>**User space** </back>\n* <back:#FFF3B0>**Заявка на backup** </back>" as Gate <<application>>#lightblue
+    package "Store origin cluster" as store {
+    component "**Store**\nOrigin mode\n\nОсновные функции:\n* Регистрация дисков\n* Мониторинг дисков\n* Хранение файлов\n* LRU кэш\n* Буфер (дедубликация)на запись\n* Rate limit\n* <back:#FFF3B0>**Hot backup** </back>" as Store <<application>>#lightblue
+        storage "36-40 HDD=реплик" as Storage <<storage>>#honeydew
+
+    }
+    component "**Replicator**\n\nОсновные функции:\n* Репликация файлов/чанков\n(штатная)" as Replicator <<application>> #lightblue
+      component "**Replicator**\nFallback mode\n\nОсновные функции:\n* Репликация файлов/чанков\n(ошибки)" as ReplicatorF <<application>> #lightblue
+
+    component "**Manager**\n\nОсновные функции:\n* Управление эпохами\n* Управление шардами\n* Управление Round Robin" as Manager <<application>> #lightblue
+    component "**Syncronizer**\n\nОсновные функции:\n* Синхронизация отстающих реплик" as Syncronizer <<application>> #lightblue
+
+package "Store backup cluster" as backup {
+    component "**Store**\nBackup mode\n\nОсновные функции:\n* Регистрация дисков\n* Мониторинг дисков\n* Хранение файлов\n* LRU кэш\n* Буфер (дедубликация)на запись\n* Rate limit\n* <back:#FFF3B0>**Cold backup** </back>" as StoreBackup <<application>>#lightblue
+        storage "36-40 HDD=реплик" as BackupStorage <<storage>>#honeydew
+
+    }
+}
+
+package "ETCD cluster" {
+    database "ETCD\n* Хранение конфигурации кластера" as ETCD <<database>>#mistyrose
+}
+
+package "Kafka cluster" {
+    queue "Kafka topik: \nfilestore.replication" as NutsKafka <<queue>>   #aliceblue
+    queue "Kafka topik: \nfilestore.fallback" as NutsKafkaFallback <<queue>>   #aliceblue
+}
+
+
+'Rel(Client, Gate, "POST/GET/DELETE/{NM} файлы", "http/https")
+'Rel(Gate, Store, "Сохранение/чтение/удаление", "https")
+'Rel(Gate, NutsKafka, "События о файлах", "")
+
+Client <-down-> Gate : POST/GET/DELETE/{NM} файлы
+Gate -> NutsKafka : События с файлами
+Gate <--> Store : Сохранение/чтение/удаление (пофайлово)
+
+Store --> Manager : Регистрация, статусы дисков
+
+Manager <-> ETCD : Управление конфигурацией кластера
+NutsKafka --> Replicator : События с файлами
+Replicator <--> Store : Репликация файлов внутри шарда (штатная)
+
+Replicator-up->NutsKafkaFallback: События ошибок репликации
+NutsKafkaFallback->ReplicatorF: События ошибок репликации
+ReplicatorF <--> Store : Репликация файлов внутри шарда (ошибки)
+
+SRE -up-> Manager : Round Robin, шарды, эпохи, девайсы
+Syncronizer <-left-> Store : Синхронизация
+Gate <-> ETCD : Конфигурация кластера (Подписка)
+'SHOW_LEGEND()
+
+@enduml 

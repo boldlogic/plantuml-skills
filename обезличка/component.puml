@@ -1,0 +1,56 @@
+@startuml
+autonumber "[00]  "
+
+queue Nats as Nats
+box INGEST #LightBlue
+participant "Nats\nListener" as Staner
+collections SetOfPaths as col
+end box
+participant "Store ( ФАЙЛ ПО ПУТИ )\nvol0/YYYYMMDD/HHMM/SS-NNNN.changes" as basket
+participant CACHE as CACHE
+box Metrics
+database NatsCounter as NatsCounter
+database LinesCounter as LinesCounter
+database FilesCounter as FilesCounter
+end box
+
+Nats -> Staner++: path1
+Staner -> col : path1
+Staner -> NatsCounter : +1 message read
+deactivate Staner
+
+Nats -> Staner++: path2
+Staner -> col : path2
+Staner -> NatsCounter : +1 message read
+deactivate Staner
+
+...
+Nats -> Staner++: pathMMMM
+Staner -> col : pathMMMM
+Staner -> NatsCounter : +1 message read
+deactivate Staner
+===Каждую секунду==
+
+col -> basket : Файл с \nнакопленными NM\n(10_000 lines)
+activate col
+note right
+vol1/part1001/1001001
+vol2/part2001/2001099
+...
+end note
+col -> LinesCounter : +N lines write
+col -> FilesCounter --: +1 file write
+
+CACHE <- basket : файлы данной секунды
+activate CACHE
+CACHE -> FilesCounter : +1 file read
+CACHE -> CACHE : Инвалидация
+CACHE -> LinesCounter : +N lines read
+deactivate CACHE
+
+=== Каждый день ==
+Staner -> basket : delete all at vol0/YYYYMM(DD-1)
+activate Staner
+Staner -> FilesCounter: +N deleted files
+deactivate Staner
+@enduml

@@ -1,0 +1,234 @@
+@startuml service_registry_sequence_layers
+title service-registry: по слоям (HTTP, store, Redis, health, апстримы)
+
+autonumber
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam BoxPadding 10
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 180
+skinparam SequenceLifeLineBorderColor #555555
+skinparam SequenceLifeLineBorderThickness 2
+skinparam SequenceParticipantBorderThickness 1.5
+
+participant "HTTP-клиент" as cli
+
+box "transport" #FFF8E1
+  participant "Router\nv1 (chi)" as rt
+  participant "Handler\nv1" as h
+end box
+
+box "repository" #E8EAF6
+  participant "Store\ninternal/store/redis" as st
+end box
+
+box "хранилище" #E0F2F1
+  database "Redis" as rds
+end box
+
+box "workers" #FFF8E1
+  participant "Health\ninternal/worker" as wkr
+end box
+
+box "внешняя система" #FFEBEE
+  participant "Инстанс\n(gRPC/HTTP health)" as tgt
+end box
+
+== POST регистрация инстанса ==
+
+cli -> rt : POST `{api_root}/api/v1/instances`
+activate rt #FFF8E1
+rt -> h : маршрут instances, цепочка auth → Register
+activate h #FFF8E1
+
+alt secret задан и X-Registry-Token неверен
+  h --> rt : 401 invalid or missing X-Registry-Token
+  'deactivate h
+  rt --> cli
+  deactivate rt
+else после успешного auth
+  h -> h : Decode JSON → Instance
+  alt неверный JSON
+    h --> rt ++: 400 Bad Request
+  '  deactivate h
+    rt --> cli
+    deactivate rt
+  else Store.Register
+    h -> st : Register(ctx, inst)
+    activate st #E8EAF6
+    alt ошибка полей или Redis
+      st --> h : ошибка
+      'deactivate st
+      h --> rt --++: 400 Bad Request
+      'deactivate h
+      rt --> cli
+      deactivate rt
+    else запись в реестр
+      st -> rds : Pipeline SET inst:{id}, SADD svc:{name}:instances, SADD instances
+      activate rds #E0F2F1
+      rds --> st : OK
+      deactivate rds
+      st -> rds : INCR revision
+      activate rds #E0F2F1
+      rds --> st : новый revision
+      deactivate rds
+      st --> h --++: OK
+     ' deactivate st
+      h --> rt --++: 201 {status: ok}
+      'deactivate h
+      rt --> cli
+      deactivate rt
+    end
+  end
+end
+
+== POST heartbeat ==
+
+cli -> rt : POST `{api_root}/api/v1/instances/{instanceID}/heartbeat`
+activate rt #FFF8E1
+rt -> h : маршрут heartbeat, auth → Heartbeat
+activate h #FFF8E1
+
+alt secret задан и токен неверен
+  h --> rt : 401
+  'deactivate h
+  rt --> cli
+  deactivate rt
+else инстанс не найден в Redis
+  h -> st : Heartbeat(ctx, id)
+  activate st #E8EAF6
+  st -> rds : GET inst:{id}
+  activate rds #E0F2F1
+  rds --> st : nil или JSON
+  deactivate rds
+  st --> h : ошибка not found
+  deactivate st
+  h --> rt ++: 404 Not Found
+ ' deactivate h
+  rt --> cli
+  deactivate rt
+else обновление last_heartbeat, state serving
+  h -> st : Heartbeat(ctx, id)
+  activate st #E8EAF6
+  st -> rds : GET inst:{id}
+  activate rds #E0F2F1
+  rds --> st : JSON
+  deactivate rds
+  st -> st : LastHeartbeat=now, State=serving
+  st -> rds : SET inst:{id}
+  activate rds #E0F2F1
+  rds --> st : OK
+  deactivate rds
+  st -> rds : INCR revision
+  activate rds #E0F2F1
+  rds --> st : новый revision
+  deactivate rds
+  st --> h : OK
+ deactivate st
+  h --> rt --++: 200 {status: ok}
+ 'deactivate h
+  rt --> cli
+  deactivate rt
+end
+
+note over cli
+  POST heartbeat по смыслу шлёт зарегистрированный инстанс (тот же стиль lifeline, что cli).
+  Воркер health ниже к этому POST не относится.
+end note
+
+== GET снимок реестра (без auth в router) ==
+
+cli -> rt : GET `{api_root}/api/v1/snapshot`
+activate rt #FFF8E1
+rt -> h : маршрут Snapshot
+activate h #FFF8E1
+h -> st : Snapshot(ctx)
+activate st #E8EAF6
+alt ошибка чтения Redis или списка id
+  st --> h : ошибка
+ 'deactivate st
+  h --> rt --: 500 snapshot failed
+ 'deactivate h
+  rt --> cli
+  deactivate rt
+else успех
+  st -> rds : SMEMBERS instances, GET revision, цикл GET inst:{id}
+  activate rds #E0F2F1
+  rds --> st : id, revision, JSON инстансов
+  deactivate rds
+  st -> st : группировка по service_name → DTO
+  st --> h --++: Snapshot
+ 'deactivate st
+  h --> rt --++: 200 JSON Snapshot
+ 'deactivate h
+  rt --> cli
+  deactivate rt
+end
+
+== фон: health worker, тик из конфига ==
+
+loop "каждые tick_interval_sec сек, пока ctx не отменён"
+  activate wkr #FFF8E1
+  wkr -> wkr : тик: список id, порог missed
+  wkr -> st : ListInstanceIDs(ctx)
+  activate st #E8EAF6
+  st -> rds : SMEMBERS instances
+  activate rds #E0F2F1
+  rds --> st : id множества instances
+  deactivate rds
+  st --> wkr : []instance_id
+  deactivate st
+
+  loop "по каждому id, state не draining"
+    wkr -> wkr : взять следующий id
+    wkr -> st : GetInstance(ctx, id)
+    activate st #E8EAF6
+    st -> rds : GET inst:{id}
+    activate rds #E0F2F1
+    rds --> st : JSON инстанса или пусто
+    deactivate rds
+    st --> wkr : Instance или пусто
+    deactivate st
+
+    opt now - LastHeartbeat ≥ threshold (expected_heartbeat × max_missed)
+      alt задан grpc_addr
+        wkr -> tgt : gRPC health, timeout из конфига
+        activate tgt #FFEBEE
+        tgt --> wkr : OK или ошибка
+        deactivate tgt
+      else задан http_base
+        wkr -> tgt : HTTP probe к base URL
+        activate tgt #FFEBEE
+        tgt --> wkr : OK или ошибка
+        deactivate tgt
+      end
+
+      alt проба успешна
+        wkr -> st : SaveInstance State=serving, LastHeartbeat=now
+        activate st #E8EAF6
+        st -> rds : SET, INCR revision
+        activate rds #E0F2F1
+        rds --> st : OK
+        deactivate rds
+        st --> wkr : сохранено
+        deactivate st
+      else проба неуспешна
+        wkr -> st : SaveInstance State=dead
+        activate st #E8EAF6
+        st -> rds : SET, INCR revision
+        activate rds #E0F2F1
+        rds --> st : OK
+        deactivate rds
+        st --> wkr : сохранено
+        deactivate st
+      end
+    end
+  end
+  deactivate wkr
+end
+
+note over wkr
+  HTTP-сервер и воркер поднимаются в application.Start\n(отдельные goroutine); остановка: Shutdown HTTP,\nотмена ctx воркера, store.Close.
+end note
+
+@enduml

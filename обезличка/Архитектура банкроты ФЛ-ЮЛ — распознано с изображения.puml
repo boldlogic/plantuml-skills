@@ -1,0 +1,171 @@
+@startuml bankruptcy_fl_ul_recognized_from_image
+title Архитектура потоков банкротства (ФЛ / ЮЛ) — по схеме с изображения\n(имена компонентов как на исходной диаграмме; возможны опечатки распознавания)
+
+skinparam backgroundColor #FEFEFE
+skinparam defaultFontName Arial
+skinparam roundCorner 8
+skinparam shadowing false
+
+' Легенда цветов (как на схеме)
+' Стереотип <<new>> в PlantUML — ключевое слово; используем <<st_new>>
+skinparam rectangle<<st_unchanged>> {
+  BackgroundColor #FFCCCC
+  BorderColor #CC6666
+}
+skinparam rectangle<<st_changed>> {
+  BackgroundColor #D8BFD8
+  BorderColor #663399
+}
+skinparam rectangle<<st_new>> {
+  BackgroundColor #90EE90
+  BorderColor #228B22
+}
+skinparam database {
+  BackgroundColor #E8F4FF
+  BorderColor #336699
+}
+
+left to right direction
+
+package "Внешние источники" {
+  rectangle "СудРеестр" as Pravo <<st_unchanged>>
+  rectangle "Реестр" as Efrsb <<st_unchanged>>
+  rectangle "Канал\n(внешний шлюз [?])" as Sizam <<st_unchanged>>
+  rectangle "CreditFront" as LoanMgr <<st_unchanged>>
+}
+
+package "Модули загрузки (МЗ / MG)" {
+  rectangle "Новый МЗ" as NewMZ <<st_new>>
+  rectangle "Старый МЗ" as OldMZ <<st_new>>
+}
+
+rectangle "ЖМ LNKF04\n(Не работает?)" as jm_rbfl_04 <<st_unchanged>>
+rectangle "ЖМ LNKF05\n(Не работает?)" as jm_rbfl_05 <<st_unchanged>>
+rectangle "ЖМ LNKF06\n(Не работает?)" as jm_rbfl_06 <<st_unchanged>>
+
+Pravo --> NewMZ : данные
+Efrsb --> OldMZ
+Sizam --> OldMZ
+' CreditFront → ЖМ LNKF04 → DFL01 (как в одной из расшифровок схемы)
+LoanMgr --> jm_rbfl_04
+
+package "Очереди / обработчики MQ" {
+  rectangle "HNDMZ02\n(Отключен)" as HNDMZ02 <<st_unchanged>>
+  rectangle "HNDMZE1\n(на схеме также встречается HNDMZE2 [?])" as HNDMZE1 <<st_unchanged>>
+  rectangle "HNDSET01 / U*\n(на схеме также HNDSET02 [?])" as HNDSET01 <<st_unchanged>>
+}
+
+NewMZ --> HNDMZ02
+NewMZ --> HNDMZE1
+OldMZ --> HNDMZE1
+OldMZ --> HNDSET01
+
+database "DST01" as DST01
+actor "Ручной разбор\nгруппа А / группа Б [?]" as ManualCBK
+
+HNDMZE1 --> DST01 : запись / обновление
+DST01 <--> ManualCBK
+
+database "DFL01" as DFL01
+rectangle "DFL01/R\n(обработка/маршрут [?])" as BFLPFR <<st_unchanged>>
+
+HNDSET01 <--> DFL01
+HNDMZE1 <--> DFL01 : обратная связь\n(как на схеме)
+HNDSET01 --> BFLPFR
+BFLPFR --> DFL01
+
+rectangle "ЖМ WM LNKF01\nстатус DFL01 → потр" as WM_RBFL01_PEGU <<st_unchanged>>
+DFL01 --> WM_RBFL01_PEGU
+
+database "GPPF" as GPPF
+database "BGPP / BGPPF [?]" as BGPP
+database "UDPP / UIDPF [?]" as UDPP
+
+rectangle "ЖМ LNKF01\nУстановка связи\nбанкрот–клиент" as Link01 <<st_unchanged>>
+rectangle "ЖМ LNKF02\nУстановка связи\nбанкрот–клиент" as Link02 <<st_unchanged>>
+rectangle "ЖМ LNKF03\nУстановка связи\nбанкрот–клиент" as Link03 <<st_unchanged>>
+
+GPPF --> Link01
+BGPP --> Link02
+UDPP --> Link03
+
+rectangle "DKP1/R ФЛ\n(на схеме DKB1RR ФЛ [?])" as BKPF_R <<st_unchanged>>
+rectangle "DKU1/R ЮЛ\n(на схеме DKU1RR ЮЛ [?])" as BKUP_R <<st_unchanged>>
+
+DFL01 --> BKPF_R : Обновляет TLA
+DFL01 --> BKUP_R : Обновляет TLA
+Link01 --> BKPF_R
+Link02 --> BKUP_R
+Link03 --> BKUP_R
+
+database "DKP1 / DKB01 [?]" as DKP1
+database "DKU01" as DKU01
+
+BKPF_R --> DKP1
+BKUP_R --> DKU01
+
+jm_rbfl_04 --> DFL01
+
+DKP1 --> jm_rbfl_05
+DKU01 --> jm_rbfl_06
+
+package "События и потр (только ФЛ / внесудебные)" {
+  rectangle "Event 01 — смена стадии банкрота" as Ev01 <<st_unchanged>>
+  rectangle "Event 04 — сообщение в потр:\nавтоматическая связь" as Ev04 <<st_unchanged>>
+  rectangle "Event 07 — сообщение в потр:\nручное связывание" as Ev07 <<st_unchanged>>
+  rectangle "Потр\nТолько ФЛ и внесудебные" as Потр <<st_changed>>
+}
+
+WM_RBFL01_PEGU --> Потр
+DFL01 --> Ev01
+DFL01 --> Ev04
+DFL01 --> Ev07
+Ev01 --> Потр
+Ev04 --> Потр
+Ev07 --> Потр
+
+actor "API / APW\nCustomerStatusLogLib\n(.sln [?])" as UWSActor
+Потр --> UWSActor
+
+rectangle "API CustomerStatusInfoUL\n(итоговый потребитель)" as UWSInfo <<st_unchanged>>
+
+DKP1 --> UWSInfo
+DKU01 --> UWSInfo
+DFL01 --> UWSInfo : прямой поток\n(как на схеме)
+UWSActor --> UWSInfo
+
+note left of Pravo
+  Правила (блок на схеме):
+  - Карточки банкротов ЮЛ/ИП: ручная проверка по всем КК клиента.
+  - Карточки банкротов ФЛ: без такой проверки.
+end note
+
+note bottom of HNDSET01
+  Логика HNDSET01 / U* (по подписи на схеме):
+  ручной разбор ФЛ/ЮЛ, коды статусов (напр. 00/23, 22/21),
+  изменения полей номер дела, ИНН и т.п.
+  Точный текст — сверить с оригиналом.
+end note
+
+note right of HNDMZE1
+  Коды HNDMZE1 (по схеме): V, N, S, I, U …
+  Коды HNDSET01: R, I, D, U, E, V …
+  Расшифровки — на оригинале.
+end note
+
+note bottom of Потр
+  Список event для Потр (по схеме):
+  01 смена стадии банкрота
+  02 запрос идентификации банкрота
+  03 ручная связь от банкрота (ошибочная)
+  04 автоматическая связь
+  05 потерянные данные арбитража (не используется)
+  06 результат мониторинга хода банкротства в БКИ
+  07 ручная связь от клиента
+end note
+
+legend
+  Розовый: не изменённый. Сиреневый: изменённый. Зелёный: новый. Цилиндр: БД.
+endlegend
+
+@enduml

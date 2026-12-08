@@ -104,7 +104,7 @@ end
 
 ## Параллель и critical
 
-`par` / `and` / `end`, затем `critical` / `end`.
+`par` / `else` / `end`, затем `critical` / `end`.
 
 ```plantuml
 @startuml
@@ -115,7 +115,7 @@ participant Y as "Узел Y"
 
 par шаг 1
   A -> X: 1
-and шаг 2
+else шаг 2
   A -> Y: 2
 end
 

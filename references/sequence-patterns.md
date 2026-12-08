@@ -1,6 +1,6 @@
 # Sequence: сюжеты и опорные фрагменты
 
-Готовые фрагменты `.puml` для **generate**, когда нужен похожий сюжет (OAuth, брокер, шлюз, вложенные `alt`). Обычно хватает одной выдержки по номеру.
+Готовые фрагменты `.puml` для **generate**, когда нужен похожий сюжет. Обычно хватает одной выдержки по номеру.
 
 ## Соглашения по сюжетам
 
@@ -12,20 +12,22 @@
 
 **Крупные и legacy-схемы**
 
-- Много участников и очередей уместно как архитектурный снимок, не как единственный шаблон для новых фич.
+- Много участников и очередей уместно как архитектурный снимок без детализации всех исключений, а не как единственный шаблон для новых фич.
 - `return`, самовызовы, экстремальная вложенность часто зеркалят старый код; для новых описаний упрости, вынеси главный поток отдельно.
 - Несколько файлов на один сюжет: явная актуальная версия.
 
 **OAuth и редиректы**
 
 - Шаг пользователя отдельным сообщением; обмен code на token и профиль отдельно.
-- В схемах плейсхолдеры (`{auth_host}`, `{idp_host}`) или предпочтительнее роуты (`/path/to/{id}`), не полные URL.
+- В схемах предпочтительнее роуты (`/path/to/{id}`), не полные URL.
 
 **Имена файлов на диске**
 
 Схема имён по сценарию, сервису или дате обновления, единообразно в проекте.
 
-**Преамбула в выдержках:** обычно есть `autonumber`, `skinparam BoxPadding 10` и `skinparam sequenceMessageAlign center` (кроме намеренно другого стиля). Для подписей на стрелках в новых схемах предпочтителен **`sequenceMessageAlign`** в нижнем регистре; если рендер игнорирует выравнивание, проверь регистр в `skinparam`. Участники без сообщений не оставляем. Активации по возможности закрываются в той же ветке, где открыты. Выдержка **8** заточена под **один модуль** (слои + кэш + «не найдено»), выдержки **3** и **6** ближе к **микросервисам** и брокеру. Выдержки **9** и **10** компактные паттерны из практики: **9** дополняет OAuth (отдельные шаги согласий), **10** условный `opt` перед работой (лимит / класс вызывающего). Выдержка **11** — **разбивка по слоям** (транспорт → приложение → домен → данные), выдержка **12** — **параллельные независимые чтения** (`par` и объединение).
+**Преамбула в выдержках:** обычно есть `autonumber`, `skinparam BoxPadding 10` и `skinparam sequenceMessageAlign center` (кроме намеренно другого стиля). Для подписей на стрелках в новых схемах предпочтителен **`sequenceMessageAlign`** в нижнем регистре; если рендер игнорирует выравнивание, проверь регистр в `skinparam`. 
+
+Участников без сообщений не оставляем. Активации по возможности закрываются в той же ветке, где открыты. 
 
 ---
 
@@ -41,7 +43,7 @@ autonumber
 skinparam BoxPadding 10
 skinparam SequenceMessageAlign center
 
-participant "Инициатор (внешняя система)" as Init
+participant "Инициатор (система)" as Init
 
 box "Сервис обработки документов" #E8F5E9
   participant "Микросервис обработки документов" as MS
@@ -49,7 +51,7 @@ end box
 
 box "Облачная платформа провайдера" #E3F2FD
   participant "Сервис OCR" as OCR
-  participant "Сервис LLM (генеративная модель)" as LLM
+  participant "Сервис LLM" as LLM
 end box
 
 database "Документное хранилище" as DocStore
@@ -85,7 +87,7 @@ MS -> MS: Обработка ответа
 
 == Анализ документа ==
 
-MS -> LLM++: Запрос к модели. Условные шаги подготовки данных\nREST API LLM (completion)
+MS -> LLM++: Запрос к модели. Условные шаги подготовки данных\nREST API LLM
 LLM --> MS: Получение результата
 deactivate LLM
 MS -> MS: Обработка результата
@@ -99,8 +101,7 @@ deactivate DocStore
 
 MS --> Init: Ответ. В body результат обработки документа
 deactivate MS
-Init -> Init: Маппинг ответа
-deactivate Init
+Init -> Init--: Маппинг ответа
 
 @enduml
 ```
@@ -109,7 +110,7 @@ deactivate Init
 
 ## Выдержка 2: Операция через шлюз и объектное хранилище
 
-Развёрнутый стиль: `actor`, `box`, нумерация, цветные `activate`, вложенные `alt`, секции.
+Развёрнутый стиль: `actor`, `box`, нумерация, цветные `activate` для неудачных веток alt, вложенные `alt`, секции.
 
 ```plantuml
 @startuml seq_gateway_delete_object
@@ -120,7 +121,7 @@ skinparam shadowing false
 skinparam backgroundColor white
 skinparam defaultTextAlignment center
 skinparam SequenceMessageAlign center
-title "Удаление объекта по идентификатору (шлюз и распределённое хранилище)"
+title "Удаление объекта по идентификатору"
 
 actor Client
 
@@ -199,12 +200,12 @@ else Корректный путь
   deactivate StorageNode
  activate GW #58df58
 
-
  deactivate GW
- deactivate DurationOperation
+  deactivate DurationOperation
  end
  end
  end
+
 end
 == Шаги удаления с реплики опущены==
 
@@ -230,14 +231,15 @@ participant "Справочник программ / продуктов" as Cat
 queue "Исходящие доменные события" as Qout
 
 == Синхронный приём ==
-
 Ext -> GW++: Создание сущности\n**POST** `{api_root}/resources`\nтело: `payload`
+activate Ext
 GW -> Qin++: Постановка в очередь\nrouting key: `async.accept.v1`
-GW --> Ext--: **202** принятие (обработка асинхронно)
+GW --> Ext: **202** принятие (обработка асинхронно)
+deactivate Ext
 
 == Асинхронная обработка ==
 
-Qin -> GW++: Потребление: создание\nrouting key: `async.accept.v1`
+Qin -> GW: Потребление: создание\nrouting key: `async.accept.v1`
 GW -> Cat++: Поиск правила по умолчанию\n**POST** `{api_root}/catalog/resolve-default`
 Cat --> GW--: `rule`
 GW -> Qout: Публикация следующего шага\nrouting key: `async.dispatch.v2`
@@ -248,43 +250,8 @@ deactivate GW
 
 ---
 
-## Выдержка 4: редиректы и обмен с внешним IdP
-
-```plantuml
-@startuml oauth_placeholders
-title Вход через внешний IdP (обзор)
-
-autonumber
-skinparam BoxPadding 10
-skinparam SequenceMessageAlign center
-
-actor User
-participant Entry as "Точка входа (короткая ссылка или приложение)"
-participant Auth as "Сервис авторизации (BFF)"
-participant IdP as "Внешний IdP"
-
-User -> Entry++: Переход\n`GET {entry_url}`
-Entry --> User--: Редирект на `{auth_host}/login`
-
-User -> Auth++: Открыть страницу входа
-Auth --> User--: Редирект на `{idp_host}/authorize`
-
-User -> IdP++: Экран входа и согласий
-IdP --> User--: Редирект на `{auth_host}/callback?code=...`
-
-User -> Auth++: Callback с кодом авторизации
-Auth -> IdP++: Обмен code → access token
-IdP --> Auth--
-Auth -> IdP++: **GET** профиль (REST)
-IdP --> Auth--
-Auth --> User--: Редирект в приложение
-
-@enduml
-```
-
----
-
-## Выдержка 5: два способа вызова одного API (`alt`)
+## Выдержка 4a: два способа вызова одного API (`alt`)
+Порядок расстановки: внешний по отношению к системе инициатор всегда отображается слева.  
 
 ```plantuml
 @startuml two_ways_same_api
@@ -295,8 +262,10 @@ skinparam BoxPadding 10
 skinparam SequenceMessageAlign center
 
 actor Client
+box Система #honeydew
 participant Pr as "Прокси"
 participant GW as "API-шлюз"
+end box
 
 alt Вызов через прокси
  Client -> Pr++: **POST** `/upload/{id}`\nAuthorization: {user_token}
@@ -313,9 +282,9 @@ GW -> GW: Сопоставить субъекта запроса и полити
 
 ---
 
-## Выдержка 5b: один сценарий, разная глубина входа (`alt` + общий сервис)
+## Выдержка 4b: один сценарий, разная глубина входа (`alt` + общий сервис)
 
-Тот же приём, что в выдержке **5** (после `end` один `activate` у общего callee), но одна ветка короче (внутренний тик/джоб), другая идёт через входной адаптер, который уже получил `++` от клиента. У **сервиса сценария** не открывать полосу `++` ни в одной ветке до `end`; у **адаптера** во второй ветке не делать `Adapter -> Svc++`, пока полоса адаптера уже открыта (уже активному callee не добавлять `++` на входящей стрелке).
+Тот же приём, что в выдержке 4 (после `end` один `activate` у общего callee), но одна ветка короче (внутренний тик/джоб), другая идёт через входной адаптер, который уже получил `++` от клиента. У **сервиса сценария** не открывать полосу `++` ни в одной ветке до `end`; у **адаптера** во второй ветке не делать `Adapter -> Svc++`, пока полоса адаптера уже открыта (уже активному callee не добавлять `++` на входящей стрелке).
 
 ```plantuml
 @startuml alt_tick_vs_http_same_service
@@ -325,25 +294,37 @@ autonumber
 skinparam BoxPadding 10
 skinparam SequenceMessageAlign center
 
-participant "Планировщик (тик)" as Tick
 actor Client
+
+box Система #aliceblue
 participant "HTTP адаптер" as HttpIn
 participant "Сервис сценария" as Svc
+participant "Планировщик" as Tick
+end box
 
 alt внутренний тик
   Tick -> Svc : run()
+  activate Tick #446af4 
   activate Svc
 else HTTP
-  Client -> HttpIn++ : **POST** `{api_root}/sync`
+  Client -> HttpIn++ #58df58: **POST** /sync
+  activate Client
   HttpIn -> Svc : run()
 end
 
 
 Svc -> Svc : общая логика сценария
-deactivate Svc
+
+
 
 alt был HTTP
-  HttpIn --> Client-- : **200** `{status: ok}`
+Svc-->HttpIn: результат
+HttpIn --> Client-- : **200** `{status: ok}`
+deactivate Client
+else был внутренний тик
+Svc-->Tick: результат
+deactivate Svc
+deactivate Tick
 end
 
 @enduml
@@ -351,7 +332,7 @@ end
 
 ---
 
-## Выдержка 6: событие из брокера и цепочка HTTP (`opt` + downstream)
+## Выдержка 5: событие из брокера и цепочка HTTP (`opt` + downstream)
 
 ```plantuml
 @startuml event_enrich_forward
@@ -456,51 +437,6 @@ else Попадание в кэш
   Svc -> Svc: разбор / валидация
   Svc --> Entry--: результат
 end
-
-@enduml
-```
-
----
-
-## Выдержка 9: IdP с явными шагами «вход → согласия»
-
-Расширяет выдержку **4**: не сливай аутентификацию и согласие в одну стрелку, если по продукту они разные действия пользователя. Плейсхолдеры хостов как в других сюжетах.
-
-```plantuml
-@startuml oauth_consent_explicit
-title Внешний IdP: вход, согласия, callback
-
-autonumber
-skinparam BoxPadding 10
-skinparam SequenceMessageAlign center
-
-actor User
-participant Entry as "Точка входа"
-participant Auth as "BFF авторизации"
-participant IdP as "Внешний IdP"
-
-User -> Entry++: `GET {entry_url}`
-Entry --> User--: редирект `{auth_host}/login`
-
-User -> Auth++: открыть страницу входа
-Auth --> User--: редирект `{idp_host}/authorize`
-
-User -> IdP++: экран IdP
-IdP --> User--: форма входа
-
-User -> IdP: аутентификация
-IdP --> User: запрос согласий (scopes)
-
-User -> IdP: подтверждение согласий
-
-IdP --> User--: редирект `{auth_host}/callback?code=...`
-
-User -> Auth++: callback с кодом
-Auth -> IdP++: обмен code → token
-IdP --> Auth--
-Auth -> IdP++: **GET** профиль
-IdP --> Auth--
-Auth --> User--: редирект в приложение
 
 @enduml
 ```

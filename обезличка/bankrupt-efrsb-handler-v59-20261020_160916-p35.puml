@@ -1,0 +1,75 @@
+@startuml registry_handler_p35
+title registry-handler: сообщения и отчёты Реестра
+autonumber
+skinparam BoxPadding 10
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #FFF6D0
+skinparam ParticipantBorderColor #222222
+skinparam QueueBackgroundColor #FFF6D0
+skinparam QueueBorderColor #8B1E3F
+skinparam ActorBackgroundColor #FFF6D0
+skinparam ActorBorderColor #8B1E3F
+skinparam DatabaseBackgroundColor #FFF6D0
+skinparam DatabaseBorderColor #8B1E3F
+skinparam SequenceLifeLineBorderColor #E07080
+skinparam ArrowColor #444444
+
+participant CronJob #FFF6D0
+participant "registry-handler" as H #FFF6D0
+queue "состояние сообщений" as QM
+queue "состояние отчётов" as QR
+actor "Реестр" as EFRSB
+database MinIO
+queue "выход обработчика" as QOUT
+
+CronJob -> H : Запуск по расписанию
+H -> QM : Запросить состояние
+QM --> H : lastSuccessDate
+H -> QR : Запросить состояние
+QR --> H : lastSuccessDate
+H -> H : Проверить JWT-токен
+
+alt Токен отсутствует
+  H -> EFRSB : POST /v1/auth
+  EFRSB --> H : JWT-токен
+  H -> H : Сохранить токен
+end
+
+loop По страницам сообщений
+  H -> EFRSB : GET /v1/messages
+  EFRSB --> H : JSON-ответ
+  H -> MinIO : Сохранить полный\nJSON-ответ (аудит)
+
+  alt total = 0 или pageData пуст
+    H -> QM : Обновить\nlastSuccessDate
+  else
+    loop Для каждой записи
+      H -> H : Проверить\nguid записи,\nфильтры,\nсформировать JSON
+      H -> H : Обернуть JSON для ядра\nв конверт, проставить\nmessageTypeCode =\nMS01
+      H -> H : Обернуть JSON для контура Б\nв конверт, проставить\nmessageTypeCode =\nMS02
+      H -> QOUT : Отправить конверты
+    end
+    H -> QM : Обновить\nlastSuccessDate =\ndatePublish последней\nзаписи на странице
+  end
+  H -> QM : Обновить\nlastSuccessDate
+end
+
+loop По страницам отчётов
+  H -> EFRSB : GET /v1/reports
+  EFRSB --> H : JSON-ответ
+  H -> MinIO : Сохранить полный\nJSON-ответ (аудит)
+
+  alt total = 0 или pageData пуст
+    H -> QR : Обновить\nlastSuccessDate
+  else
+    loop Для каждой записи
+      H -> H : Сформировать JSON
+      H -> H : Обернуть JSON в\nконверт, проставить\nmessageTypeCode =\nRP01
+      H -> QOUT : Отправить конверт
+    end
+    H -> QR : Обновить\nlastSuccessDate =\ndatePublish последней\nзаписи на странице
+  end
+  H -> QR : Обновить\nlastSuccessDate
+end
+
+@enduml

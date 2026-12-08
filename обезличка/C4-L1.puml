@@ -1,0 +1,33 @@
+@startuml "C4-L1. System Context - Portfolio Lens"
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_TOP_DOWN()
+
+TITLE System Context - Portfolio Lens
+
+System_Ext(quik, "QUIK server", "Торговый сервер брокера")
+System_Ext(cbr, "ЦБ РФ", "Сервис для получения данных по XML")
+System_Ext(terminal, "QUIK Terminal", "Торговый терминал брокера с доступом к биржевой торговле")
+System_Ext(tinkoff_api, "Tinkoff Invest API", "Брокерский API для счетов и позиций")
+
+Boundary(system, "Portfolio Lens") {
+    Person(user, "Клиент", "Пользователь Portfolio Lens")
+    System(lens, "Portfolio Lens", "Система расчёта инвестиционного портфеля")
+}
+
+
+Rel(lens, cbr, "Получает курсы валют", "HTTP")
+
+Rel(user, lens, "Получает портфель", "HTTP (REST API)")
+Rel(user, lens, "Загружает позиции", "HTTP (REST API)")
+
+
+Rel( terminal,quik, "Получает рыночные данные", "")
+
+Rel(terminal, lens, "Источник рыночных данных и лимитов", "ODBC")
+
+Rel(lens, tinkoff_api, "Синхронизация счетов и позиций", "HTTPS")
+
+
+SHOW_LEGEND()
+
+@enduml
