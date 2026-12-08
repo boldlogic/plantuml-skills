@@ -6,15 +6,17 @@
 
 | Разделы источника | Где применены |
 | --- | --- |
-| 1–3, 14–20, 22, 25–27 | [Общие правила](diagram-modeling.md), выбор представления в навыках |
-| 4–5 | [Sequence](../SKILL.md), активации, диагностика и паттерны |
+| 1–3, 14, 20, 22, 26 | [Общие правила](diagram-modeling.md): каркас (задача/предмет/абстракция/существенное/обобщение/проверка смысла/достаточность), выбор вида, AS-IS/TO-BE, конвейер, четыре проверки |
+| 2.6 | Практическое ревью в общих правилах |
+| 4–5 | [Sequence](../SKILL.md), [активации](sequence-activation-stack.md), диагностика и паттерны |
 | 6 | [Activity](../plantuml-syntax/references/activity.md) |
-| 7 | [C4](../c4-plantuml/SKILL.md), справочники и согласованный пример |
+| 7 | [C4](../c4-plantuml/SKILL.md), README и common-mistakes согласованы с выбором уровней по задаче |
 | 8 | [ER](../plantuml-syntax/references/special-diagrams.md) |
 | 9, 12 | [Deployment и State](../plantuml-syntax/references/state-component.md) |
 | 10–11, 13 | [Сети, DFD, BPMN](../plantuml-syntax/references/process-network.md) |
-| 21 | Режимы в общих правилах и sequence; только выбранные для этой задачи операции |
-| 23–24 | Маршрутизация, небольшие паттерны и сценарии ниже |
+| 21 | Режимы в общих правилах (без anonymize); sequence и type-навыки |
+| 23–24 | Маршрутизация [plantuml-syntax](../plantuml-syntax/SKILL.md), паттерны и сценарии ниже |
+| 15–19, 25, 27 | Не копируются как ретроспектива; полезные запреты уже в режимах и проверках |
 
 ## Сценарии и наблюдаемые результаты
 

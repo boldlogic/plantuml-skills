@@ -7,7 +7,7 @@
 | Документ | Назначение |
 |----------|------------|
 | [SKILL.md](SKILL.md) | Таблица справочников, режимы, контракты |
-| [Общие правила](references/diagram-modeling.md) | Достоверность, детализация, режимы, четыре проверки |
+| [Общие правила](references/diagram-modeling.md) | Нотационно-независимый каркас, выбор вида, AS-IS/TO-BE, режимы, четыре проверки |
 | [Проверочные сценарии](references/diagram-validation.md) | Покрытие требований и поведенческая проверка |
 | [references/sequence-activation-stack.md](references/sequence-activation-stack.md) | Стек `activate` / `++` / `--`, ветки |
 | [references/sequence-troubleshooting.md](references/sequence-troubleshooting.md) | Чеклист, парсер, ветки `alt`, сверка с кодом |

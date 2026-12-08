@@ -6,27 +6,17 @@ allowed-tools: Read, Glob, Grep
 
 # Справочник по синтаксису PlantUML
 
-Перед выбором синтаксиса прочитай [общие правила моделирования](../references/diagram-modeling.md). Выбирай нотацию по инженерному вопросу; специальные правила загружай только для выбранного типа. Для DFD, сетей и BPMN см. [выбор представления](references/process-network.md).
+Сначала [общие правила моделирования](../references/diagram-modeling.md): задача, предмет, абстракция, существенное, обобщение, проверка смысла, достаточность, выбор вида, AS-IS/TO-BE. Этот файл даёт синтаксис PlantUML после выбора представления. Специальные правила загружай только для выбранного типа.
 
-
-## Обзор
-
-PlantUML — инструмент на Java, который строит диаграммы из текстового описания. Поддерживает полный набор UML и множество не-UML типов.
-
-**Ключевые преимущества:**
-
-- Один из самых широких наборов типов диаграмм (15+)
-- Зрелая интеграция модели C4 с иконками и спрайтами
-- Богатые возможности настройки оформления
-- Долгая история использования (с 2009 года)
-
-**Требования:**
-
-- Java Runtime Environment (JRE)
-- GraphViz (для части типов диаграмм)
-- Либо Docker: `docker run -p 8080:8080 plantuml/plantuml-server`
-
----
+| Вопрос / тип | Правила модели | Синтаксис |
+| --- | --- | --- |
+| Взаимодействия, слои, алгоритм на sequence | [sequence](../SKILL.md) | [sequence.md](references/sequence.md) |
+| Алгоритм API или функции | [activity.md](references/activity.md) | тот же файл |
+| C4 L1–L3, deployment, dynamic | [c4-plantuml](../c4-plantuml/SKILL.md) | [c4.md](references/c4.md) |
+| ER | [special-diagrams.md](references/special-diagrams.md) | тот же файл |
+| State, component, deployment UML | [state-component.md](references/state-component.md) | тот же файл |
+| Сеть, DFD, BPMN | [process-network.md](references/process-network.md) | при необходимости state-component |
+| Оформление, JAR, сервер | [plantuml-setup](../references/plantuml-setup.md) | [styling-setup.md](references/styling-setup.md) |
 
 ## Краткий указатель типов диаграмм
 
@@ -178,33 +168,4 @@ Component2 --> DB
 
 ---
 
-## Тестовые сценарии
-
-### Сценарий 1: диаграмма последовательностей
-
-**Запрос:** «Создай PlantUML sequence для аутентификации пользователя»
-
-**Ожидание:** навык активируется, даёт синтаксис с участниками, стрелками и блоками alt/else
-
-### Сценарий 2: диаграмма классов
-
-**Запрос:** «Сгенерируй PlantUML class diagram для домена e-commerce»
-
-**Ожидание:** навык активируется, даёт синтаксис классов со связями и мощностями
-
-### Сценарий 3: C4
-
-**Запрос:** «Создай C4 container diagram в PlantUML»
-
-**Ожидание:** навык активируется, указывает на справочник c4.md (includes и синтаксис)
-
----
-
-**Последнее обновление:** 2026-04-11  
-**Версия PlantUML (ориентир):** 1.2024.6
-
-## История версий
-
-- **v1.2.0** (2026-04-11): перевод справочника на русский язык
-- **v1.1.0** (2025-12-28): прогрессивное раскрытие — вынесено в references/
-- **v1.0.0** (2025-12-26): первый выпуск
+Для установки и рендера см. [styling-setup.md](references/styling-setup.md) и [plantuml-setup](../references/plantuml-setup.md).
