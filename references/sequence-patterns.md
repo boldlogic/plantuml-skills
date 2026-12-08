@@ -173,3 +173,86 @@ Service -> Service: Объединить данные
 Service --> Client --: Сводка
 @enduml
 ```
+
+## 8. Общий сервис для HTTP и фонового воркера
+
+Два разных входа сходятся в один сервис и общий репозиторий. HTTP и фоновый запуск не смешиваются в одного инициатора. Внешнее хранилище остаётся вне `box` приложения.
+
+```plantuml
+@startuml
+actor Client
+box Приложение
+ participant Router
+ participant Handler
+ participant Worker
+ participant Service
+ participant Repository
+end box
+database Store
+
+alt HTTP-запрос
+ Client -> Router ++: GET `{api_root}/objects/{id}`
+ Router -> Handler ++: Маршрут обработки
+ Handler -> Service ++: Получить объект
+ Service -> Repository ++: Прочитать данные
+ Repository -> Store ++: SELECT
+ Store --> Repository --: Запись или отсутствие
+ Repository --> Service --: Объект или отсутствие
+ Service --> Handler --: Объект или отсутствие
+ alt Объект найден
+  Handler --> Router: 200, DTO
+ else Объект отсутствует
+  Handler --> Router: 404
+ end
+ Router --> Client --: HTTP-ответ
+else Фоновый запуск
+ Worker -> Service ++: Актуализировать данные
+ Service -> Repository ++: Прочитать изменённые записи
+ Repository -> Store ++: SELECT изменений
+ Store --> Repository --: Набор записей
+ Repository --> Service --: Данные для актуализации
+ Service -> Service: Подготовить итог обновления
+ Service --> Worker --: Итог актуализации
+end
+@enduml
+```
+
+## 9. Плановый пакетный запуск с отказом по готовности данных
+
+Планировщик запускает пакетную обработку. Проверка готовности данных завершает сценарий раньше. Дополнительная публикация событий остаётся в `opt`, а не изображается обязательной частью результата.
+
+```plantuml
+@startuml
+participant Scheduler
+database SourceA
+database SourceB
+participant Service
+participant Mail
+queue Queue
+
+Scheduler -> Service ++: Запустить расчёт за период
+Service -> SourceA ++: Получить входные данные
+SourceA --> Service --: Пакет данных
+Service -> SourceB ++: Получить справочные данные
+SourceB --> Service --: Пакет справочников
+
+alt Данные неполны или просрочены
+ Service -> Mail ++: Отправить уведомление
+ Mail --> Service --: Уведомление отправлено
+ Service --> Scheduler --: Расчёт не выполнен
+else Данные готовы
+ Service -> Service: Выполнить пакетный расчёт
+ alt Требуется отдельная проверка
+  Service -> Service: Отметить запись для ручной проверки
+ else Проверка не требуется
+  Service -> Service: Подтвердить результат расчёта
+ end
+ Service -> Service: Сохранить итог по периоду
+ opt Публикация включена
+  Service -> Queue ++: Опубликовать событие `{topic}`
+  Queue --> Service --: Принято
+ end
+ Service --> Scheduler --: Расчёт завершён
+end
+@enduml
+```
