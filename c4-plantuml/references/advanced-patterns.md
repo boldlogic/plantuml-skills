@@ -1,16 +1,19 @@
 # Продвинутые паттерны C4
 
+Применяй [правила уровней и границ](../SKILL.md). Примеры показывают выбранные учебные варианты; технологии, команды, регионы и топики не переносятся в пользовательскую модель без подтверждения.
+
+
 Паттерны для сложных архитектур: микросервисы, события, развёртывание, документирование API.
 
 ## Микросервисная архитектура
 
 ### Одна команда
 
-Если все микросервисы принадлежат одной команде, моделируйте их как **контейнеры** внутри одной системы:
+Если сервисы входят в согласованную границу одной системы, показывай их как контейнеры. Одна команда сама по себе не доказывает эту границу:
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title E-commerce Platform - Single Team
 LAYOUT_WITH_LEGEND()
 
@@ -50,11 +53,11 @@ Rel(orderSvc, shipping, "Отгружает", "REST")
 
 ### Разные команды
 
-Если микросервисы принадлежат разным командам, **выносите каждый на уровень программной системы**:
+Если сервисы имеют самостоятельные системные границы и ответственность, показывай их как системы. Разные команды сами по себе не требуют этого:
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include <C4/C4_Context>
 title E-commerce Platform - Multi-Team
 LAYOUT_WITH_LEGEND()
 
@@ -88,7 +91,7 @@ Rel(analyticsSystem, orderSystem, "Агрегирует данные")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title Order System - Team Alpha
 LAYOUT_WITH_LEGEND()
 
@@ -118,11 +121,11 @@ Rel(orderWorker, payment, "Списывает", "REST")
 
 ### Отдельные топики
 
-Топики/очереди всегда — отдельные контейнеры:
+Выделяй топики/очереди, если они нужны для понимания маршрутов. На обзоре допустим общий брокер с содержательными подписями:
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title Order Processing - Event-Driven
 LAYOUT_WITH_LEGEND()
 
@@ -164,7 +167,7 @@ Rel(orderSvc, orderShipped, "Потребляет", "Avro")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Dynamic.puml
+!include <C4/C4_Dynamic>
 title Order Processing Flow
 LAYOUT_WITH_LEGEND()
 
@@ -190,7 +193,7 @@ Rel(shippingSvc, paymentComplete, "6. Потребляет payment", "Avro")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title CQRS Architecture
 LAYOUT_WITH_LEGEND()
 
@@ -226,7 +229,7 @@ Rel(queryApi, readDb, "Запрашивает", "REST")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+!include <C4/C4_Deployment>
 title Production - AWS us-east-1
 LAYOUT_WITH_LEGEND()
 
@@ -279,7 +282,7 @@ Rel(worker1, primary, "Обрабатывает", "JDBC")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+!include <C4/C4_Deployment>
 title Production - Kubernetes
 LAYOUT_WITH_LEGEND()
 
@@ -323,7 +326,7 @@ Rel(worker, pg, "Обрабатывает", "JDBC")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+!include <C4/C4_Deployment>
 title Multi-Region Active-Active
 LAYOUT_WITH_LEGEND()
 
@@ -364,7 +367,7 @@ Rel(usPrimary, euReplica, "Реплицирует", "Streaming")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title API Gateway Architecture
 LAYOUT_WITH_LEGEND()
 
@@ -406,7 +409,7 @@ Rel(gateway, productApi, "Маршрутизирует /products/*", "HTTP")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+!include <C4/C4_Component>
 title Order API - Component Diagram
 LAYOUT_WITH_LEGEND()
 
@@ -443,7 +446,7 @@ Rel(publisher, events, "Публикует", "Avro")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Dynamic.puml
+!include <C4/C4_Dynamic>
 title OAuth2 Authorization Code Flow
 LAYOUT_WITH_LEGEND()
 
@@ -466,12 +469,12 @@ Rel(api, db, "7. Fetch user data", "SQL")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Dynamic.puml
+!include <C4/C4_Dynamic>
 title Error Handling - Circuit Breaker
 LAYOUT_WITH_LEGEND()
 
 Container(api, "API", "Node.js")
-Container(circuitBreaker, "Circuit Breaker", "Resilience4j")
+Component(circuitBreaker, "Circuit Breaker", "Resilience4j", "Защищает вызовы платежей внутри API")
 System_Ext(payment, "Payment Service", "Stripe")
 ContainerDb(fallback, "Fallback Cache", "Redis")
 
@@ -494,7 +497,7 @@ Rel(circuitBreaker, api, "5b. Return fallback or error")
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title System Architecture
 LAYOUT_WITH_LEGEND()
 ' See ADR-001 for API Gateway selection
@@ -537,7 +540,7 @@ docs/
 
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include <C4/C4_Context>
 title Enterprise System Landscape
 LAYOUT_WITH_LEGEND()
 
@@ -587,8 +590,8 @@ Rel(etl, analytics, "Подаёт данные")
 
 ## Краткие лучшие практики
 
-1. **Абстракция от владения:** одна команда — контейнеры; несколько команд — системы
-2. **Отдельные топики сообщений**, а не один блок «Kafka»/«RabbitMQ»
+1. **Границы:** уровень определяется предметом моделирования и ответственностью, а не числом команд
+2. **Топики сообщений** выделяй по необходимости; компактный брокер допустим при сохранении смысла связей
 3. **Инфраструктура** — на deployment; контейнеры остаются логическими
 4. **Dynamic** для сложных потоков: вход, оплата, ошибки
 5. **Ссылки на ADR** — фиксируйте «почему»

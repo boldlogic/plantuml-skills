@@ -12,7 +12,7 @@
 **Неправильно — Java-класс как контейнер:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title НЕПРАВИЛЬНО: класс как контейнер
 LAYOUT_WITH_LEGEND()
 
@@ -28,7 +28,7 @@ Rel(userService, db, "Запрашивает")
 **Правильно — классы как компоненты внутри контейнера:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+!include <C4/C4_Component>
 title ПРАВИЛЬНО: классы как компоненты
 LAYOUT_WITH_LEGEND()
 
@@ -86,7 +86,7 @@ Component(orderProcessor, "Order Processor", "Spring Bean", "Order business logi
 **Неправильно — библиотека отдельным контейнером:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title НЕПРАВИЛЬНО: библиотека как контейнер
 LAYOUT_WITH_LEGEND()
 
@@ -102,7 +102,7 @@ Rel(serviceB, sharedLib, "Использует")
 **Правильно — библиотека внутри каждого сервиса:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+!include <C4/C4_Component>
 title ПРАВИЛЬНО: библиотека внутри каждого сервиса
 LAYOUT_WITH_LEGEND()
 
@@ -130,7 +130,7 @@ Container_Boundary(serviceB, "Service B") {
 **Неправильно — одна шина по центру:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title НЕПРАВИЛЬНО: одна шина сообщений
 LAYOUT_WITH_LEGEND()
 
@@ -148,7 +148,7 @@ Rel(paymentSvc, kafka, "Публикует/Subscribes")
 **Правильно — отдельные топики:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title ПРАВИЛЬНО: отдельные топики
 LAYOUT_WITH_LEGEND()
 
@@ -172,7 +172,7 @@ Rel(orderSvc, paymentComplete, "Потребляет")
 **Альтернатива — топики в подписях связей:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title АЛЬТЕРНАТИВА: топики в подписях связей
 LAYOUT_WITH_LEGEND()
 
@@ -196,7 +196,7 @@ Rel(paymentSvc, orderSvc, "payment.complete", "Kafka")
 **Неправильно — внутри Stripe и т.п.:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title НЕПРАВИЛЬНО: внутренности внешней системы
 LAYOUT_WITH_LEGEND()
 
@@ -215,7 +215,7 @@ Rel(myApp, stripeApi, "Списывает карту")
 **Правильно — внешняя система как чёрный ящик:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include <C4/C4_Context>
 title ПРАВИЛЬНО: внешняя система как чёрный ящик
 LAYOUT_WITH_LEGEND()
 
@@ -296,14 +296,14 @@ Rel(api, db, "Reads/writes order data", "JDBC")
 Не каждой системе нужны все уровни. Уровни 3 (Component) и 4 (Code) часто не дают выгоды.
 
 **Ориентир:**
-- **Всегда:** Context (L1) и Container (L2)
+- **По задаче:** Context (L1) и Container (L2); не создавай их автоматически
 - **Если полезно:** Component (L3) для сложных контейнеров
 - **Редко:** Code (L4) — часто достаточно IDE
 
 ### 3. Слишком много элементов
 
 **В чём проблема:**
-20+ элементов — диаграмма нечитаема.
+Большое число элементов может затруднять чтение; оценивай реальную компоновку и задачу, а не фиксированный порог.
 
 **Совет Simon Brown:** «Если с дюжиной блоков тяжело, не рисуйте дюжину блоков!»
 
@@ -361,7 +361,7 @@ Rel(orderSvc, paymentSvc, "Requests payment authorization", "gRPC")
 **Неправильно — инфраструктура на container-диаграмме:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 title НЕПРАВИЛЬНО: инфраструктура на container-диаграмме
 LAYOUT_WITH_LEGEND()
 
@@ -377,7 +377,7 @@ ContainerDb(replica, "Read Replica", "PostgreSQL", "Read")
 **Правильно — инфраструктура в Deployment:**
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Deployment.puml
+!include <C4/C4_Deployment>
 title ПРАВИЛЬНО: инфраструктура на deployment-диаграмме
 LAYOUT_WITH_LEGEND()
 

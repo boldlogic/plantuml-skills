@@ -38,7 +38,7 @@ Alice -> Bob: сообщение
 2. **GraphViz** (для части типов диаграмм): Windows `choco install graphviz`, macOS `brew install graphviz`, Linux `apt install graphviz`.
 3. **JAR** с plantuml.com, запуск: `java -jar plantuml.jar diagram.puml`.
 
-**Проверка синтаксиса без картинки:** `java -jar plantuml.jar -checkonly diagram.puml` (код 0, если ошибок нет). Имеет смысл перед сдачей правок в **normalize** и при «Syntax Error» в IDE. Версию JAR держи согласованной с командой или CI. Успешный `-checkonly` не заменяет проверку полос по PNG (`sequence-activation-stack.md`, §8).
+**Проверка синтаксиса без картинки:** `java -jar plantuml.jar -checkonly diagram.puml` (код 0, если ошибок нет). Имеет смысл перед сдачей правок в **generate**, **fix**, **update** и **normalize** и при «Syntax Error» в IDE. Версию JAR держи согласованной с командой или CI. Успешный `-checkonly` не заменяет проверку полос по PNG (`sequence-activation-stack.md`, раздел «Диагностика»).
 
 ### Docker
 

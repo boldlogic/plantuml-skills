@@ -5,6 +5,15 @@ description: PlantUML для UML-диаграмм в Slidev. Использов�
 
 # PlantUML в Slidev
 
+## Модель перед размещением на слайде
+
+Прочитай [общие правила](../references/diagram-modeling.md), затем справочник выбранного типа в [plantuml-syntax](../plantuml-syntax/SKILL.md); для sequence используй [правила sequence](../SKILL.md), для C4 — [правила C4](../c4-plantuml/SKILL.md).
+
+Уменьшение диаграммы для слайда не должно удалять значимые условия и исходы. Разделяй сложную модель на согласованные представления, сохраняя термины и границы. Activity API по умолчанию — единый алгоритм; дорожки нужны для ответственности ролей процесса. Учебные примеры ниже не задают обязательные технологии и участников.
+
+Проверь семантику и рендер, затем читаемость подписей и связей в размере слайда. Если сборка Slidev недоступна, не заявляй, что размещение проверено. В готовом слайде оставляй содержание о системе без служебных ярлыков режима.
+
+
 Навык описывает использование PlantUML для UML и технических диаграмм в Slidev. PlantUML сильнее Mermaid там, где нужны классические UML и детальный контроль нотации.
 
 ## Когда использовать этот навык
@@ -87,7 +96,7 @@ else Неверные учётные данные
     Service --> User: Ошибка 401
 end
 
-group Опционально
+opt Требуется обновить токен
     User -> Service: Обновить токен
     Service --> User: Новый токен
 end
@@ -466,14 +475,14 @@ class MyClass {
 ````markdown
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include <C4/C4_Context>
 
 Person(user, "Клиент", "Пользователь нашей системы")
 System(system, "E-Commerce", "Платформа онлайн-продаж")
 System_Ext(payment, "Платёжный шлюз", "Обработка платежей")
 System_Ext(shipping, "Служба доставки", "Доставка заказов")
 
-Rel(user, system, "Использует")
+Rel(user, system, "Оформляет заказы")
 Rel(system, payment, "Платежи через")
 Rel(system, shipping, "Доставка через")
 @enduml
@@ -485,7 +494,7 @@ Rel(system, shipping, "Доставка через")
 ````markdown
 ```plantuml
 @startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include <C4/C4_Container>
 
 Person(user, "Клиент")
 
@@ -496,7 +505,7 @@ System_Boundary(system, "Платформа E-Commerce") {
     Container(queue, "Очередь", "RabbitMQ", "Асинхронная обработка")
 }
 
-Rel(user, web, "Использует")
+Rel(user, web, "Оформляет заказ")
 Rel(web, api, "Вызовы API")
 Rel(api, db, "Чтение/запись")
 Rel(api, queue, "Публикация")
@@ -540,24 +549,4 @@ export default definePlantUmlSetup(() => {
 
 ## Формат вывода
 
-При создании диаграмм PlantUML:
-
-```
-ТИП ДИАГРАММЫ: [sequence/class/component/и т.д.]
-НАЗНАЧЕНИЕ: [что иллюстрирует]
-
-```plantuml
-@startuml
-[при необходимости skinparam]
-
-[содержимое диаграммы]
-
-@enduml
-```
-
-КЛЮЧЕВЫЕ ЭЛЕМЕНТЫ:
-- [Элемент]: [что представляет]
-
-ПРИМЕЧАНИЯ:
-- [дополнительный контекст]
-```
+Предоставь запрошенный слайд или блок PlantUML. Заголовок описывает предмет; пояснения добавляй, если они помогают аудитории. Отчёт о проверках оставляй вне диаграммы.
