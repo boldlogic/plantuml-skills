@@ -1,6 +1,6 @@
 ---
 name: plantuml-setup
-description: "Установка и оформление PlantUML: JAR, Docker, IDE, skinparam, темы, UTF-8, текстовый вывод -txt/-utxt. Использовать при настройке рендера и проблемах с выводом."
+description: "Установка и рендер PlantUML: JAR, Docker, IDE server, skinparam, темы, UTF-8, checkonly, расширения файлов. Use when: настройка рендера, кодировка/темы/skinparam, checkonly без смены семантики модели. Do not use: нарисовать или переписать sequence/C4 по смыслу (типовой скилл)."
 ---
 
 # PlantUML: установка и оформление

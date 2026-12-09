@@ -1,6 +1,6 @@
 ---
 name: sequence-syntax
-description: "Синтаксис PlantUML sequence: участники, стрелки, activate/++, alt/loop/opt/par, note, autonumber. Использовать при выборе конкретной конструкции sequence."
+description: "Синтаксис PlantUML sequence: участники, стрелки, activate/++, alt/loop/opt/par, note, autonumber. Use when: явный вопрос как записать конструкцию sequence или отладка синтаксиса sequence. Do not use: обычная генерация sequence без синтаксического вопроса (тогда plantuml-sequence)."
 ---
 
 # Sequence в PlantUML: синтаксис

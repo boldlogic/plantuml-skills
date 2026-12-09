@@ -1,6 +1,6 @@
 ---
 name: plantuml-state-component
-description: "State, component, deployment UML в PlantUML, плюс сети, контекстная DFD и BPMN. Использовать для автоматов, компонентов, размещения и сетевых маршрутов."
+description: "State, UML component, UML deployment в PlantUML; сети, контекстная DFD, ориентиры по BPMN. Use when: state machine, UML component/deployment, сетевой маршрут, DFD, BPMN между ролями. Do not use: C4 L1-L3 или C4 deployment (c4-plantuml); activity API (plantuml-activity)."
 ---
 
 # Состояния, компоненты, развёртывание и сети

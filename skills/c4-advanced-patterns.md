@@ -1,6 +1,6 @@
 ---
 name: c4-advanced-patterns
-description: "Расширенные паттерны C4-PlantUML: события, развёртывание, dynamic. Использовать только при соответствующей архитектурной задаче."
+description: "Расширенные паттерны C4-PlantUML: события, сложный deployment, dynamic. Use when: задача явно требует этих продвинутых архитектурных приёмов. Do not use: базовые L1-L3 context/container/component."
 ---
 
 # Расширенные паттерны C4

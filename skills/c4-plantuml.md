@@ -1,6 +1,6 @@
 ---
 name: c4-plantuml
-description: "Создание и ревью архитектурных диаграмм C4 в PlantUML (C4-PlantUML): context, container, component, deployment и dynamic. Выбор границ, ответственности и уровня по инженерной задаче. Триггеры: architecture diagram, C4 diagram, system context, container diagram, component diagram, deployment diagram, document architecture."
+description: "C4 в PlantUML (C4-PlantUML): context, container, component, deployment, dynamic; границы и выбор уровня. Use when: C4, architecture diagram, system context, container/component/deployment diagram, document architecture. Do not use: UML component без C4; подробный sequence вместо C4 dynamic; только макросы Rel (тогда c4-syntax)."
 ---
 
 # Архитектура C4 в PlantUML

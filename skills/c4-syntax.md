@@ -1,6 +1,6 @@
 ---
 name: c4-syntax
-description: "Синтаксис C4-PlantUML: макросы Person/System/Container/Component/Rel, границы, стили, deployment и dynamic. Использовать при выборе конкретной конструкции C4."
+description: "Синтаксис C4-PlantUML: макросы Person/System/Container/Component/Rel, include, границы, стили, deployment/dynamic. Use when: нужен конкретный макрос, include или параметр C4. Do not use: выбор уровня C4 и границ системы (тогда c4-plantuml)."
 ---
 
 # Справочник синтаксиса C4 в PlantUML

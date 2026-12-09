@@ -1,6 +1,6 @@
 ---
 name: plantuml-ascii
-description: "Генерирует ASCII-диаграммы в текстовом режиме PlantUML. Использовать, когда нужны ASCII-схемы, текстовые диаграммы, вывод в терминал, или упоминаются plantuml ascii, текстовая диаграмма, ascii art. Возможности: конвертация PlantUML в ASCII, sequence/class/flowchart в ASCII, Unicode-режим с флагом -utxt."
+description: "Текстовый вывод PlantUML (-txt/-utxt) для терминала, diff и текстовых документов. Use when: ASCII/текстовая диаграмма, plantuml ascii, ascii art, -txt, -utxt. Do not use: единственный целевой формат - графический PNG/SVG без текстового вывода."
 ---
 
 # Генератор ASCII-диаграмм PlantUML

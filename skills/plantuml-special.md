@@ -1,6 +1,6 @@
 ---
 name: plantuml-special
-description: "Не-UML диаграммы PlantUML: ER, JSON, MindMap, Gantt и смежные. Использовать для схем данных и специальных представлений."
+description: "Не-UML диаграммы PlantUML: ER, JSON, MindMap, Gantt и смежные. Use when: ER/схема данных, JSON, MindMap, Gantt или иной не-UML вид PlantUML. Do not use: class diagram; C4."
 ---
 
 # Специальные диаграммы PlantUML

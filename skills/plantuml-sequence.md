@@ -1,6 +1,6 @@
 ---
 name: plantuml-sequence
-description: "Создание, ревью и изменение PlantUML sequence по подтверждённому сценарию. Сообщения, активации, альтернативы, циклы и ответственность участников. Не подменяет исследование неизвестной кодовой базы."
+description: "Создание, ревью и правка PlantUML sequence по подтверждённому сценарию: сообщения, активации, alt/loop, ответственность, слои. Use when: sequence, interaction flow, вызовы сервисов/слоёв, activate/++, alt/loop на известных фактах. Do not use: разбор неизвестной кодовой базы вместо исследования; C4/architecture levels; activity-алгоритм; только ASCII-вывод."
 metadata:
   version: "0.2.0"
 ---

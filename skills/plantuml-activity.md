@@ -1,6 +1,6 @@
 ---
 name: plantuml-activity
-description: "Синтаксис и правила activity в PlantUML: потоки API и функций, условия, дорожки, fork/join. Использовать для алгоритмов и процессов."
+description: "Activity в PlantUML для алгоритмов API/функций: условия, дорожки, fork/join, исходы. Use when: activity, алгоритм API/функции, flowchart обработки, fork/join. Do not use: sequence взаимодействий/слоёв; строгая BPMN; дорожки как копия слоёв API."
 ---
 
 # Синтаксис диаграмм деятельности
