@@ -102,15 +102,17 @@ stop
 
 ## Полный пример
 
+Дорожки без пробелов вокруг имени, как в разделе выше. Форма `| #цвет | Имя |` ломает определение типа диаграммы.
+
 ```plantuml
 @startuml
 title Процесс обработки заказа
 
-| #LightBlue | Клиент |
+|Клиент|
 start
 :Отправить заказ;
 
-| #LightGreen | Система |
+|Система|
 :Валидация заказа;
 
 if (Заказ валиден?) then (да)
@@ -121,24 +123,24 @@ if (Заказ валиден?) then (да)
     end fork
 
     if (Все проверки пройдены?) then (да)
-| #LightYellow | Склад |
+|Склад|
         :Резерв товаров;
         :Накладная;
 
-| #LightPink | Доставка |
+|Доставка|
         :Забор груза;
         :Обновить трекинг;
 
-| #LightBlue | Клиент |
+|Клиент|
         :Получить подтверждение;
     else (нет)
-| #LightGreen | Система |
+|Система|
         :Уведомление об ошибке;
-| #LightBlue | Клиент |
+|Клиент|
         :Получить отказ;
     endif
 else (нет)
-| #LightBlue | Клиент |
+|Клиент|
     :Показать ошибки валидации;
 endif
 
@@ -146,7 +148,7 @@ stop
 @enduml
 ```
 
-## Учебный алгоритм HTTP API![](https://www.plantuml.com/plantuml/png/dLHTIm9157qVcFymq8l-1Nr8UkcbXrvx55frSTFGbLvyy0CgA10a48Aiw0-i7vkRflw5E_-eCpCxx1fKqeAkS-UUSy-SkLVE2as_sF1R5nvdlkjxZg1dsQ6DlAPGTcLNq8Oc20GqGR17Iue4BR1SueCtPvornS69MwxuHrxB4Mr1ZxIYY49QovveSwOBS9QZCV1RpJMbIFRaVOefdoOwRZXEJJ6z8gyBL4YV52Yk70sHhUZd541Z90SxSZIDMn8P6jcWG3KBWQR3hF0hOCyeXYnd0a-ftgYQN-h96GS02_6EXMwqZi0ua4zWebWkkhM_mBI5081bFuOwjVEugbbhoKFPfL1eYoo1jji4Fen-UVVz1DQrCyVpwbV6jgMgHtDbMQBi1VY5ffqA74JL24ojV3hjIJkdyRH6nc3dRaxTMbNLUB2MW6LfBYUX6CNzqX4qantPZwycIHXZUwqL68lmrO4w71VXMNwFhaeP3fwLxCiRQ_SMWJca6GlVZMyAQyttcWxSMsExbzsdwv9QRueKX1jihIojdX7L8hTOJN08LUZ_yisOcPc8UyKjSVQ3wb_u3NSy6PRRQepISw57IVTrN4nDRVsIimBM-6_u0W00)
+## Учебный алгоритм HTTP API
 
 Условия и коды заданы для примера; в реальной задаче проследи фактическое преобразование ошибок.
 
