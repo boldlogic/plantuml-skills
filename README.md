@@ -1,25 +1,29 @@
 # plantuml-skills
 
-Навык для ассистентов: **диаграммы последовательности PlantUML** (генерация, ревью, исправление и нормализация).
+Навыки для ассистентов: диаграммы PlantUML (sequence, C4, синтаксис типов, ASCII, Slidev).
 
-Позиционирование: это слой визуализации для уже известного сценария. Навык не должен подменять собой reverse engineering по коду.
+Позиционирование sequence: слой визуализации для уже известного сценария. Навык не подменяет reverse engineering по коду.
 
-| Документ | Назначение |
-|----------|------------|
-| [SKILL.md](SKILL.md) | Таблица справочников, режимы, контракты |
-| [Общие правила](references/diagram-modeling.md) | Нотационно-независимый каркас, выбор вида, AS-IS/TO-BE, режимы, четыре проверки |
-| [Проверочные сценарии](references/diagram-validation.md) | Покрытие требований и поведенческая проверка |
-| [references/sequence-activation-stack.md](references/sequence-activation-stack.md) | Стек `activate` / `++` / `--`, ветки |
-| [references/sequence-troubleshooting.md](references/sequence-troubleshooting.md) | Чеклист, парсер, ветки `alt`, сверка с кодом |
-| [references/sequence-syntax.md](references/sequence-syntax.md) | Синтаксис конструкций |
-| [references/sequence-patterns.md](references/sequence-patterns.md) | Приёмы и учебные образцы |
-| [references/plantuml-setup.md](references/plantuml-setup.md) | Рендер, JAR, `-utxt`, UTF-8 |
+Каждый скилл - один файл в [`skills/`](skills/). Между скиллами можно ссылаться относительными путями.
 
-## Соседние навыки
+## Скиллы
 
-| Навык | Назначение |
+| Скилл | Назначение |
 |-------|------------|
-| [c4-plantuml/](c4-plantuml/) | C4 (context, container, component, deployment, dynamic) на stdlib C4-PlantUML |
-| [plantuml-syntax/](plantuml-syntax/) | Справочник синтаксиса UML и не-UML в PlantUML |
-| [plantuml-ascii/](plantuml-ascii/) | Текстовый вывод `-txt` / `-utxt` |
-| [slidev-plantuml/](slidev-plantuml/) | PlantUML в слайдах Slidev |
+| [skills/diagram-modeling.md](skills/diagram-modeling.md) | Общие правила моделирования, режимы, проверка |
+| [skills/plantuml-sequence.md](skills/plantuml-sequence.md) | Sequence: генерация, ревью, активации, диагностика |
+| [skills/sequence-syntax.md](skills/sequence-syntax.md) | Синтаксис конструкций sequence |
+| [skills/sequence-patterns.md](skills/sequence-patterns.md) | Приёмы и учебные образцы sequence |
+| [skills/c4-plantuml.md](skills/c4-plantuml.md) | C4: context, container, component, deployment, dynamic |
+| [skills/c4-syntax.md](skills/c4-syntax.md) | Синтаксис макросов C4-PlantUML |
+| [skills/c4-common-mistakes.md](skills/c4-common-mistakes.md) | Типичные ошибки C4 |
+| [skills/c4-advanced-patterns.md](skills/c4-advanced-patterns.md) | Расширенные паттерны C4 |
+| [skills/plantuml-syntax.md](skills/plantuml-syntax.md) | Маршрутизатор синтаксиса UML и не-UML |
+| [skills/plantuml-activity.md](skills/plantuml-activity.md) | Activity |
+| [skills/plantuml-class.md](skills/plantuml-class.md) | Class |
+| [skills/plantuml-state-component.md](skills/plantuml-state-component.md) | State, component, deployment, сети, DFD, BPMN |
+| [skills/plantuml-special.md](skills/plantuml-special.md) | ER и специальные диаграммы |
+| [skills/plantuml-setup.md](skills/plantuml-setup.md) | Рендер, JAR, темы, `-utxt`, UTF-8 |
+| [skills/plantuml-ascii.md](skills/plantuml-ascii.md) | Текстовый вывод `-txt` / `-utxt` |
+| [skills/slidev-plantuml.md](skills/slidev-plantuml.md) | PlantUML в слайдах Slidev |
+| [skills/diagram-validation.md](skills/diagram-validation.md) | Проверочные сценарии при изменении навыков |

@@ -7,7 +7,7 @@ description: PlantUML для UML-диаграмм в Slidev. Использов�
 
 ## Модель перед размещением на слайде
 
-Сначала [общие правила](../references/diagram-modeling.md), затем справочник выбранного типа в [plantuml-syntax](../plantuml-syntax/SKILL.md); для sequence — [правила sequence](../SKILL.md), для C4 — [правила C4](../c4-plantuml/SKILL.md).
+Сначала [общие правила](diagram-modeling.md), затем справочник выбранного типа в [plantuml-syntax](plantuml-syntax.md); для sequence — [правила sequence](plantuml-sequence.md), для C4 — [правила C4](c4-plantuml.md).
 
 Уменьшение диаграммы для слайда не меняет семантику модели и не должно удалять значимые условия, исходы и смысл полос выполнения. Разделяй сложную модель на согласованные представления, сохраняя термины и границы. Activity API по умолчанию — единый алгоритм; дорожки нужны для ответственности ролей процесса. Учебные примеры ниже не задают обязательные технологии и участников.
 
@@ -550,3 +550,7 @@ export default definePlantUmlSetup(() => {
 ## Формат вывода
 
 Предоставь запрошенный слайд или блок PlantUML. Заголовок описывает предмет; пояснения добавляй, если они помогают аудитории. Отчёт о проверках оставляй вне диаграммы.
+
+## Связанные скиллы
+
+- [diagram-modeling](diagram-modeling.md), [plantuml-syntax](plantuml-syntax.md), [plantuml-sequence](plantuml-sequence.md), [c4-plantuml](c4-plantuml.md)

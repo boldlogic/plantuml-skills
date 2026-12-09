@@ -1,3 +1,8 @@
+---
+name: diagram-modeling
+description: "Нотационно-независимые правила моделирования диаграмм: порядок работы, источники, выбор вида, режимы и проверка. Использовать перед генерацией, ревью или правкой любой диаграммы."
+---
+
 # Правила инженерного моделирования
 
 Перед генерацией, ревью или изменением диаграммы применяй эти правила и только справочник выбранного типа. Требования ниже не зависят от нотации: сначала модель, затем конструкции PlantUML или иной записи.
@@ -24,17 +29,17 @@
 
 | Вопрос | Представление | Куда |
 | --- | --- | --- |
-| Что представляет собой система? | C4 L1 | [c4-plantuml](../c4-plantuml/SKILL.md) |
-| Из каких приложений состоит система? | C4 L2 | [c4-plantuml](../c4-plantuml/SKILL.md) |
-| Как устроено приложение? | C4 L3 | [c4-plantuml](../c4-plantuml/SKILL.md) |
-| Как взаимодействуют системы или слои? | Sequence | [SKILL.md](../SKILL.md) |
-| Как выполняется алгоритм? | Activity | [activity](../plantuml-syntax/references/activity.md) |
-| Как меняется состояние объекта? | State | [state-component](../plantuml-syntax/references/state-component.md) |
-| Как организованы данные? | ER | [special-diagrams](../plantuml-syntax/references/special-diagrams.md) |
-| Где размещаются компоненты? | Deployment | [state-component](../plantuml-syntax/references/state-component.md), [c4-plantuml](../c4-plantuml/SKILL.md) |
-| Как проходит сетевое взаимодействие? | Сеть | [process-network](../plantuml-syntax/references/process-network.md) |
-| Какими данными система обменивается с окружением? | Контекстная DFD | [process-network](../plantuml-syntax/references/process-network.md) |
-| Как организован процесс между ролями? | BPMN | [process-network](../plantuml-syntax/references/process-network.md) |
+| Что представляет собой система? | C4 L1 | [c4-plantuml](c4-plantuml.md) |
+| Из каких приложений состоит система? | C4 L2 | [c4-plantuml](c4-plantuml.md) |
+| Как устроено приложение? | C4 L3 | [c4-plantuml](c4-plantuml.md) |
+| Как взаимодействуют системы или слои? | Sequence | [plantuml-sequence](plantuml-sequence.md) |
+| Как выполняется алгоритм? | Activity | [plantuml-activity](plantuml-activity.md) |
+| Как меняется состояние объекта? | State | [plantuml-state-component](plantuml-state-component.md) |
+| Как организованы данные? | ER | [plantuml-special](plantuml-special.md) |
+| Где размещаются компоненты? | Deployment | [plantuml-state-component](plantuml-state-component.md), [c4-plantuml](c4-plantuml.md) |
+| Как проходит сетевое взаимодействие? | Сеть | [plantuml-state-component](plantuml-state-component.md) |
+| Какими данными система обменивается с окружением? | Контекстная DFD | [plantuml-state-component](plantuml-state-component.md) |
+| Как организован процесс между ролями? | BPMN | [plantuml-state-component](plantuml-state-component.md) |
 
 Явно различай AS-IS, TO-BE, гипотезу и вариант решения. В AS-IS сохраняй фактические недостатки реализации. Предположения и будущие варианты отделяй от установленных фактов.
 
@@ -82,3 +87,9 @@
 4. **Регрессии:** дифф, сохранность защищённых и ранее корректных частей, разрешённый объём изменения.
 
 Если движок или просмотр недоступен, укажи, что именно осталось непроверенным. Не объявляй визуальную корректность по одному успешному запуску. В итоговом артефакте оставляй модель и полезные сведения о системе, без служебных рассуждений агента.
+
+## Связанные скиллы
+
+- [plantuml-sequence](plantuml-sequence.md), [c4-plantuml](c4-plantuml.md), [plantuml-syntax](plantuml-syntax.md)
+- [plantuml-activity](plantuml-activity.md), [plantuml-state-component](plantuml-state-component.md), [plantuml-special](plantuml-special.md)
+- [diagram-validation](diagram-validation.md)

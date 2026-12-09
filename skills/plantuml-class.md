@@ -1,3 +1,8 @@
+---
+name: plantuml-class
+description: "Синтаксис диаграмм классов PlantUML: видимость, связи, мощности, стереотипы. Использовать для ООП и доменных моделей."
+---
+
 # Синтаксис диаграмм классов
 
 Диаграммы классов отображают объектно-ориентированную структуру.
@@ -160,3 +165,7 @@ OrderItem "*" --> "1" Product : ссылается на
 Order --> OrderStatus : статус
 @enduml
 ```
+
+## Связанные скиллы
+
+- [diagram-modeling](diagram-modeling.md), [plantuml-syntax](plantuml-syntax.md)

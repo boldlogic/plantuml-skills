@@ -1,3 +1,8 @@
+---
+name: c4-syntax
+description: "Синтаксис C4-PlantUML: макросы Person/System/Container/Component/Rel, границы, стили, deployment и dynamic. Использовать при выборе конкретной конструкции C4."
+---
+
 # Справочник синтаксиса C4 в PlantUML
 
 Полный справочник синтаксиса диаграмм C4 через stdlib C4-PlantUML.
@@ -510,3 +515,157 @@ Rel(api2, replica, "Reads from", "JDBC")
 **Сложные диаграммы:** до ~15–20 элементов; при росте дробите по bounded context.
 
 **Порядок элементов:** переставляйте строки, чтобы влиять на раскладку Graphviz.
+
+## Учебные примеры со stdlib `<C4/...>`
+
+Применяй [правила C4](c4-plantuml.md). Ниже краткие примеры через `!include <C4/C4_*>` (альтернатива raw GitHub URL из справочника выше).
+
+## Правила модели
+
+Применяй [правила C4](c4-plantuml.md): уровни по задаче, согласованные имена и границы, подтверждённые технологии. Deployment — отдельное представление, не L4. Для проверки согласованности используй связанный пример L1–L3 в этом навыке; примеры ниже иллюстрируют отдельные конструкции.
+
+
+В PlantUML зрелая поддержка C4 через include-файлы.
+
+## Контекстная диаграмма (C4 Context)
+
+```plantuml
+@startuml
+!include <C4/C4_Context>
+
+title Контекстная диаграмма системы
+
+Person(user, "Пользователь", "Пользователь системы")
+System(mySystem, "Моя система", "Основное приложение")
+System_Ext(email, "Почта", "Отправка писем")
+System_Ext(payment, "Платёжный шлюз", "Обработка платежей")
+
+Rel(user, mySystem, "Использует")
+Rel(mySystem, email, "Отправляет письма")
+Rel(mySystem, payment, "Обрабатывает платежи")
+@enduml
+```
+
+## Диаграмма контейнеров (C4 Container)
+
+```plantuml
+@startuml
+!include <C4/C4_Container>
+
+title Диаграмма контейнеров
+
+Person(user, "Пользователь", "Конечный пользователь")
+
+System_Boundary(boundary, "Моя система") {
+    Container(web, "Веб-приложение", "React", "Интерфейс")
+    Container(api, "API-сервер", "Node.js", "Бизнес-логика")
+    ContainerDb(db, "База данных", "PostgreSQL", "Хранение данных")
+    Container(queue, "Очередь сообщений", "RabbitMQ", "Асинхронная обработка")
+    Container(worker, "Фоновый воркер", "Node.js", "Обработка задач")
+}
+
+Rel(user, web, "Использует", "HTTPS")
+Rel(web, api, "Вызовы API", "REST/JSON")
+Rel(api, db, "Чтение/запись", "SQL")
+Rel(api, queue, "Публикация", "AMQP")
+Rel(worker, queue, "Потребление", "AMQP")
+Rel(worker, db, "Обновления", "SQL")
+@enduml
+```
+
+## Диаграмма компонентов (C4 Component)
+
+```plantuml
+@startuml
+!include <C4/C4_Component>
+
+title Диаграмма компонентов — API-сервер
+
+Container_Boundary(api, "API-сервер") {
+    Component(auth, "Контроллер авторизации", "Express", "Аутентификация")
+    Component(users, "Контроллер пользователей", "Express", "Управление пользователями")
+    Component(orders, "Контроллер заказов", "Express", "Обработка заказов")
+    Component(authService, "Сервис авторизации", "TypeScript", "Логика аутентификации")
+    Component(userService, "Сервис пользователей", "TypeScript", "Доменная логика пользователей")
+    Component(orderService, "Сервис заказов", "TypeScript", "Доменная логика заказов")
+    ComponentDb(userRepo, "Репозиторий пользователей", "TypeORM", "Доступ к данным пользователей")
+    ComponentDb(orderRepo, "Репозиторий заказов", "TypeORM", "Доступ к данным заказов")
+}
+
+Rel(auth, authService, "Использует")
+Rel(users, userService, "Использует")
+Rel(orders, orderService, "Использует")
+Rel(authService, userRepo, "Использует")
+Rel(userService, userRepo, "Использует")
+Rel(orderService, orderRepo, "Использует")
+@enduml
+```
+
+## Динамическая диаграмма (C4 Dynamic)
+
+```plantuml
+@startuml
+!include <C4/C4_Dynamic>
+
+title Динамика - вход пользователя
+LAYOUT_WITH_LEGEND()
+
+ContainerDb(db, "База данных", "PostgreSQL", "Учётные данные")
+Container(spa, "SPA", "React", "Клиентский UI")
+
+Container_Boundary(api, "API-приложение") {
+    Component(signIn, "Контроллер входа", "Express", "Эндпоинт входа")
+    Component(security, "Сервис безопасности", "JWT", "Проверка учётных данных")
+}
+
+Rel(spa, signIn, "1. Отправка учётных данных", "JSON/HTTPS")
+Rel(signIn, security, "2. Проверить")
+Rel(security, db, "3. Запрос пользователя", "SQL")
+@enduml
+```
+
+## Диаграмма развёртывания (C4 Deployment)
+
+```plantuml
+@startuml
+!include <C4/C4_Deployment>
+
+title Развёртывание - Production
+LAYOUT_WITH_LEGEND()
+
+Deployment_Node(browser, "Браузер клиента", "Chrome/Firefox") {
+    Container(spa, "SPA", "React", "Веб-приложение")
+}
+
+Deployment_Node(cloud, "Облако", "регион") {
+    Deployment_Node(compute, "Кластер вычислений", "Fargate") {
+        Container(api, "API-сервис", "Node.js", "REST API")
+    }
+    Deployment_Node(data, "Управляемая БД", "db.r5.large") {
+        ContainerDb(db, "База данных", "PostgreSQL", "Данные приложения")
+    }
+}
+
+Rel(spa, api, "Вызовы API", "HTTPS")
+Rel(api, db, "Чтение/запись", "JDBC")
+@enduml
+```
+
+## Краткая шпаргалка C4
+
+```plantuml
+@startuml
+!include <C4/C4_Context>
+Person(user, "Пользователь")
+System(sys, "Система")
+Rel(user, sys, "Использует")
+@enduml
+```
+
+## Полный навык C4
+
+Правила выбора уровня, антипаттерны и расширенные сюжеты: [c4-plantuml/SKILL.md](c4-plantuml.md).
+
+## Связанные скиллы
+
+- [c4-plantuml](c4-plantuml.md), [c4-common-mistakes](c4-common-mistakes.md), [c4-advanced-patterns](c4-advanced-patterns.md)

@@ -6,17 +6,17 @@ allowed-tools: Read, Glob, Grep
 
 # Справочник по синтаксису PlantUML
 
-Сначала [общие правила моделирования](../references/diagram-modeling.md): порядок работы, выбор представления, источники и объём проверки. Этот файл даёт синтаксис PlantUML после выбора представления. Специальные правила загружай только для выбранного типа.
+Сначала [общие правила моделирования](diagram-modeling.md): порядок работы, выбор представления, источники и объём проверки. Этот файл даёт синтаксис PlantUML после выбора представления. Специальные правила загружай только для выбранного типа.
 
 | Вопрос / тип | Правила модели | Синтаксис |
 | --- | --- | --- |
-| Взаимодействия, слои, алгоритм на sequence | [sequence](../SKILL.md) | [sequence.md](references/sequence.md) |
-| Алгоритм API или функции | [activity.md](references/activity.md) | тот же файл |
-| C4 L1–L3, deployment, dynamic | [c4-plantuml](../c4-plantuml/SKILL.md) | [c4.md](references/c4.md) |
-| ER | [special-diagrams.md](references/special-diagrams.md) | тот же файл |
-| State, component, deployment UML | [state-component.md](references/state-component.md) | тот же файл |
-| Сеть, DFD, BPMN | [process-network.md](references/process-network.md) | при необходимости state-component |
-| Оформление, JAR, сервер | [plantuml-setup](../references/plantuml-setup.md) | [styling-setup.md](references/styling-setup.md) |
+| Взаимодействия, слои, алгоритм на sequence | [plantuml-sequence](plantuml-sequence.md) | [sequence-syntax](sequence-syntax.md) |
+| Алгоритм API или функции | [plantuml-activity](plantuml-activity.md) | тот же файл |
+| C4 L1–L3, deployment, dynamic | [c4-plantuml](c4-plantuml.md) | [c4-syntax](c4-syntax.md) |
+| ER | [plantuml-special](plantuml-special.md) | тот же файл |
+| State, component, deployment UML | [plantuml-state-component](plantuml-state-component.md) | тот же файл |
+| Сеть, DFD, BPMN | [plantuml-state-component](plantuml-state-component.md) | при необходимости тот же файл |
+| Оформление, JAR, сервер | [plantuml-setup](plantuml-setup.md) | тот же файл |
 
 ## Краткий указатель типов диаграмм
 
@@ -145,15 +145,15 @@ Component2 --> DB
 
 Подробный синтаксис и полные примеры:
 
-| Файл | Содержание | Когда подгружать |
+| Скилл | Содержание | Когда подгружать |
 | --- | --- | --- |
-| [sequence.md](references/sequence.md) | Участники, стрелки, активация, группы, заметки | Диаграммы последовательностей |
-| [class.md](references/class.md) | Классы, видимость, связи, мощности | Диаграммы классов |
-| [activity.md](references/activity.md) | Условия, дорожки, fork/join | Диаграммы деятельности |
-| [state-component.md](references/state-component.md) | Автоматы состояний, компоненты, развёртывание | Состояния / компоненты / развёртывание |
-| [c4.md](references/c4.md) | C4 context, container, component | Архитектурные C4-диаграммы |
-| [special-diagrams.md](references/special-diagrams.md) | ER, JSON, MindMap, Gantt | Не-UML диаграммы |
-| [styling-setup.md](references/styling-setup.md) | Skinparam, темы, установка | Оформление и установка PlantUML |
+| [sequence-syntax](sequence-syntax.md) | Участники, стрелки, активация, группы, заметки | Диаграммы последовательностей |
+| [plantuml-class](plantuml-class.md) | Классы, видимость, связи, мощности | Диаграммы классов |
+| [plantuml-activity](plantuml-activity.md) | Условия, дорожки, fork/join | Диаграммы деятельности |
+| [plantuml-state-component](plantuml-state-component.md) | Автоматы состояний, компоненты, развёртывание, сети | Состояния / компоненты / развёртывание / сети |
+| [c4-syntax](c4-syntax.md) | C4 context, container, component | Архитектурные C4-диаграммы |
+| [plantuml-special](plantuml-special.md) | ER, JSON, MindMap, Gantt | Не-UML диаграммы |
+| [plantuml-setup](plantuml-setup.md) | Skinparam, темы, установка | Оформление и установка PlantUML |
 
 ---
 
@@ -168,4 +168,10 @@ Component2 --> DB
 
 ---
 
-Для установки и рендера см. [styling-setup.md](references/styling-setup.md) и [plantuml-setup](../references/plantuml-setup.md).
+Для установки и рендера см. [plantuml-setup](plantuml-setup.md).
+
+## Связанные скиллы
+
+- [diagram-modeling](diagram-modeling.md), [plantuml-sequence](plantuml-sequence.md), [c4-plantuml](c4-plantuml.md)
+- [plantuml-activity](plantuml-activity.md), [plantuml-class](plantuml-class.md), [plantuml-state-component](plantuml-state-component.md), [plantuml-special](plantuml-special.md)
+- [plantuml-setup](plantuml-setup.md), [sequence-syntax](sequence-syntax.md), [c4-syntax](c4-syntax.md)

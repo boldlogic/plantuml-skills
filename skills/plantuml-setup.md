@@ -1,3 +1,8 @@
+---
+name: plantuml-setup
+description: "Установка и оформление PlantUML: JAR, Docker, IDE, skinparam, темы, UTF-8, текстовый вывод -txt/-utxt. Использовать при настройке рендера и проблемах с выводом."
+---
+
 # PlantUML: установка и оформление
 
 Рендер (`skinparam`, темы, JAR, Docker, расширение IDE), текстовый вывод `-txt`/`-utxt`, UTF-8 для кириллицы.
@@ -38,7 +43,7 @@ Alice -> Bob: сообщение
 2. **GraphViz** (для части типов диаграмм): Windows `choco install graphviz`, macOS `brew install graphviz`, Linux `apt install graphviz`.
 3. **JAR** с plantuml.com, запуск: `java -jar plantuml.jar diagram.puml`.
 
-**Проверка синтаксиса без картинки:** `java -jar plantuml.jar -checkonly diagram.puml` (код 0, если ошибок нет). Имеет смысл перед сдачей правок в **generate**, **fix**, **update** и **normalize** и при «Syntax Error» в IDE. Версию JAR держи согласованной с командой или CI. Успешный `-checkonly` не заменяет проверку полос по PNG (`sequence-activation-stack.md`, раздел «Диагностика»).
+**Проверка синтаксиса без картинки:** `java -jar plantuml.jar -checkonly diagram.puml` (код 0, если ошибок нет). Имеет смысл перед сдачей правок в **generate**, **fix**, **update** и **normalize** и при «Syntax Error» в IDE. Версию JAR держи согласованной с командой или CI. Успешный `-checkonly` не заменяет проверку полос по PNG (`plantuml-sequence.md`, раздел «Диагностика»).
 
 ### Docker
 
@@ -79,3 +84,40 @@ java -Dfile.encoding=UTF-8 -jar /path/to/plantuml.jar -charset UTF-8 -utxt diagr
 | `.pu` | короткое |
 | `.iuml` | фрагменты для `!include` |
 | `.utxt` / `.atxt` | результат `-utxt` / `-txt` (опционально) |
+
+## Skinparam для class и стереотипов
+
+```plantuml
+@startuml
+skinparam backgroundColor #EEEEEE
+skinparam classFontColor #333333
+skinparam classFontSize 14
+skinparam classFontName Arial
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #333333
+skinparam classArrowColor #333333
+
+class MyClass {
+    +attribute: String
+    +method(): void
+}
+@enduml
+```
+
+```plantuml
+@startuml
+skinparam class {
+    BackgroundColor<<Entity>> LightBlue
+    BackgroundColor<<Service>> LightGreen
+    BackgroundColor<<Repository>> LightYellow
+}
+
+class User <<Entity>>
+class UserService <<Service>>
+class UserRepository <<Repository>>
+@enduml
+```
+
+## Связанные скиллы
+
+- [diagram-modeling](diagram-modeling.md), [plantuml-syntax](plantuml-syntax.md), [plantuml-ascii](plantuml-ascii.md), [plantuml-sequence](plantuml-sequence.md)

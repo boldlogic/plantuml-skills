@@ -1,6 +1,15 @@
+---
+name: sequence-syntax
+description: "Синтаксис PlantUML sequence: участники, стрелки, activate/++, alt/loop/opt/par, note, autonumber. Использовать при выборе конкретной конструкции sequence."
+---
+
 # Sequence в PlantUML: синтаксис
 
-Норматив по **форме** конструкций: участник, стрелка, `alt`, `++`/`--`, `par`, `note`, `autonumber`, … Фрагменты ниже учебные, без полной преамбулы и не всегда с `autonumber`. Итоговую диаграмму собирай по контракту в `SKILL.md` и по модели [активаций](sequence-activation-stack.md). [Паттерны](sequence-patterns.md) - опциональные иллюстрации приёмов, не обязательный источник сюжета.
+## Моделирование
+
+Применяй [правила sequence](plantuml-sequence.md) и раздел активаций в том же скилле. Это справочник синтаксиса, а не обязательный набор участников.
+
+Норматив по **форме** конструкций: участник, стрелка, `alt`, `++`/`--`, `par`, `note`, `autonumber`, … Фрагменты ниже учебные, без полной преамбулы и не всегда с `autonumber`. Итоговую диаграмму собирай по контракту в [plantuml-sequence](plantuml-sequence.md) и по модели [активаций](plantuml-sequence.md). [Паттерны](sequence-patterns.md) - опциональные иллюстрации приёмов, не обязательный источник сюжета.
 
 ## Участники
 
@@ -172,3 +181,52 @@ deactivate API
 FE --> User--: Результат входа
 @enduml
 ```
+
+## Полный учебный пример (явные activate)
+
+```plantuml
+@startuml
+title Поток аутентификации
+autonumber
+
+actor User
+participant "Фронтенд" as FE
+participant "API-шлюз" as API
+participant "Сервис авторизации" as Auth
+database "БД пользователей" as DB
+
+User -> FE: Ввод учётных данных
+activate FE
+
+FE -> API: POST /login
+activate API
+
+API -> Auth: Проверка учётных данных
+activate Auth
+
+Auth -> DB: Запрос пользователя
+activate DB
+DB --> Auth: Запись пользователя
+deactivate DB
+
+alt Валидные учётные данные
+    Auth --> API: JWT
+else Неверные учётные данные
+    Auth --> API: Не авторизован
+end
+
+deactivate Auth
+alt Авторизация успешна
+    API --> FE: 200 OK + токен
+else Отказ
+    API --> FE: 401
+end
+deactivate API
+FE --> User: Результат входа
+deactivate FE
+@enduml
+```
+
+## Связанные скиллы
+
+- [plantuml-sequence](plantuml-sequence.md), [sequence-patterns](sequence-patterns.md), [plantuml-syntax](plantuml-syntax.md)

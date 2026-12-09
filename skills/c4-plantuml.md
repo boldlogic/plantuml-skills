@@ -1,11 +1,11 @@
 ---
 name: c4-plantuml
-description: "Создание и ревью архитектурных диаграмм C4 в PlantUML (C4-PlantUML): context, container, component, deployment и dynamic. Выбор границ, ответственности и уровня по инженерной задаче."
+description: "Создание и ревью архитектурных диаграмм C4 в PlantUML (C4-PlantUML): context, container, component, deployment и dynamic. Выбор границ, ответственности и уровня по инженерной задаче. Триггеры: architecture diagram, C4 diagram, system context, container diagram, component diagram, deployment diagram, document architecture."
 ---
 
 # Архитектура C4 в PlantUML
 
-Применяй [общие правила моделирования](../references/diagram-modeling.md). Установи цель, границы системы и факты по коду, конфигурациям, контрактам или подтверждённому описанию. Для AS-IS не выбирай протоколы по типичным свойствам технологии.
+Применяй [общие правила моделирования](diagram-modeling.md). Установи цель, границы системы и факты по коду, конфигурациям, контрактам или подтверждённому описанию. Для AS-IS не выбирай протоколы по типичным свойствам технологии.
 
 ## Выбор представления
 
@@ -93,9 +93,14 @@ Rel(client, payment, "Запрашивает оплату", "HTTPS/JSON")
 
 ## Справочники и результат
 
-- [Синтаксис C4](references/c4-syntax.md) — макросы и параметры под конкретную конструкцию.
-- [Типичные ошибки](references/common-mistakes.md) — диагностика с практическим последствием.
-- [Расширенные паттерны](references/advanced-patterns.md) — события, развёртывание и динамика, только при соответствующей задаче.
-- [Deployment и State](../plantuml-syntax/references/state-component.md) — требования к размещению; [сетевые модели и DFD](../plantuml-syntax/references/process-network.md) — другие инженерные вопросы.
+- [Синтаксис C4](c4-syntax.md) — макросы и параметры под конкретную конструкцию.
+- [Типичные ошибки](c4-common-mistakes.md) — диагностика с практическим последствием.
+- [Расширенные паттерны](c4-advanced-patterns.md) — события, развёртывание и динамика, только при соответствующей задаче.
+- [Deployment и State](plantuml-state-component.md) — требования к размещению; [сетевые модели и DFD](plantuml-state-component.md) — другие инженерные вопросы.
 
 Сохраняй выбранный пользователем формат и место вывода. Если нужна архитектурная документация без заданного места, используй docs/architecture/ с именем по представлению. В сопроводительном тексте описывай систему и решения, а не процесс работы навыка. Проверь факты, согласованность уровней, синтаксис, изображение и дифф отдельно.
+
+## Связанные скиллы
+
+- [diagram-modeling](diagram-modeling.md), [c4-syntax](c4-syntax.md), [c4-common-mistakes](c4-common-mistakes.md), [c4-advanced-patterns](c4-advanced-patterns.md)
+- [plantuml-state-component](plantuml-state-component.md), [plantuml-sequence](plantuml-sequence.md)
