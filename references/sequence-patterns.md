@@ -215,6 +215,7 @@ alt HTTP-запрос
  else Объект отсутствует
   Handler --> Router: 404
  end
+ deactivate Handler
  Router --> Client --: HTTP-ответ
 else Фоновый запуск
  Worker -> Service ++: Актуализировать данные
@@ -265,5 +266,6 @@ else Данные готовы
  end
  Service --> Scheduler --: Расчёт завершён
 end
+deactivate Service
 @enduml
 ```

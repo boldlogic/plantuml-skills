@@ -1,6 +1,6 @@
 ---
 name: c4-plantuml
-description: Создание и ревью архитектурных диаграмм C4 в PlantUML (C4-PlantUML): context, container, component, deployment и dynamic. Выбор границ, ответственности и уровня по инженерной задаче.
+description: "Создание и ревью архитектурных диаграмм C4 в PlantUML (C4-PlantUML): context, container, component, deployment и dynamic. Выбор границ, ответственности и уровня по инженерной задаче."
 ---
 
 # Архитектура C4 в PlantUML
