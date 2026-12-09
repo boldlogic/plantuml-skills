@@ -1,6 +1,6 @@
 # plantuml-skills
 
-Навыки для ассистентов: диаграммы PlantUML (sequence, C4, синтаксис типов, ASCII, Slidev).
+Навыки для ассистентов: диаграммы PlantUML (sequence, C4, синтаксис типов, ASCII).
 
 Позиционирование sequence: слой визуализации для уже известного сценария. Навык не подменяет reverse engineering по коду.
 
@@ -25,5 +25,4 @@
 | [skills/plantuml-special.md](skills/plantuml-special.md) | ER и специальные диаграммы |
 | [skills/plantuml-setup.md](skills/plantuml-setup.md) | Рендер, JAR, темы, `-utxt`, UTF-8 |
 | [skills/plantuml-ascii.md](skills/plantuml-ascii.md) | Текстовый вывод `-txt` / `-utxt` |
-| [skills/slidev-plantuml.md](skills/slidev-plantuml.md) | PlantUML в слайдах Slidev |
 | [skills/diagram-validation.md](skills/diagram-validation.md) | Проверочные сценарии при изменении навыков |
