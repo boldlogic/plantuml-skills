@@ -22,7 +22,8 @@
 | [skills/plantuml-activity.md](skills/plantuml-activity.md) | Activity |
 | [skills/plantuml-class.md](skills/plantuml-class.md) | Class |
 | [skills/plantuml-state-component.md](skills/plantuml-state-component.md) | State, component, deployment, сети, DFD, BPMN |
-| [skills/plantuml-special.md](skills/plantuml-special.md) | ER и специальные диаграммы |
+| [skills/plantuml-er.md](skills/plantuml-er.md) | ER: уровни, отбор, антипаттерны |
+| [skills/plantuml-special.md](skills/plantuml-special.md) | Синтаксис ER entity, JSON, MindMap, Gantt |
 | [skills/plantuml-setup.md](skills/plantuml-setup.md) | Рендер, JAR, темы, `-utxt`, UTF-8 |
 | [skills/plantuml-ascii.md](skills/plantuml-ascii.md) | Текстовый вывод `-txt` / `-utxt` |
 | [skills/diagram-validation.md](skills/diagram-validation.md) | Проверочные сценарии при изменении навыков |

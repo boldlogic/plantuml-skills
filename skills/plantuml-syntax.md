@@ -13,7 +13,7 @@ allowed-tools: Read, Glob, Grep
 | Взаимодействия, слои, алгоритм на sequence | [plantuml-sequence](plantuml-sequence.md) | [sequence-syntax](sequence-syntax.md) |
 | Алгоритм API или функции | [plantuml-activity](plantuml-activity.md) | тот же файл |
 | C4 L1–L3, deployment, dynamic | [c4-plantuml](c4-plantuml.md) | [c4-syntax](c4-syntax.md) |
-| ER | [plantuml-special](plantuml-special.md) | тот же файл |
+| ER | [plantuml-er](plantuml-er.md) | [plantuml-special](plantuml-special.md) |
 | State, component, deployment UML | [plantuml-state-component](plantuml-state-component.md) | тот же файл |
 | Сеть, DFD, BPMN | [plantuml-state-component](plantuml-state-component.md) | при необходимости тот же файл |
 | Оформление, JAR, сервер | [plantuml-setup](plantuml-setup.md) | тот же файл |
@@ -152,7 +152,8 @@ Component2 --> DB
 | [plantuml-activity](plantuml-activity.md) | Условия, дорожки, fork/join | Диаграммы деятельности |
 | [plantuml-state-component](plantuml-state-component.md) | Автоматы состояний, компоненты, развёртывание, сети | Состояния / компоненты / развёртывание / сети |
 | [c4-syntax](c4-syntax.md) | C4 context, container, component | Архитектурные C4-диаграммы |
-| [plantuml-special](plantuml-special.md) | ER, JSON, MindMap, Gantt | Не-UML диаграммы |
+| [plantuml-er](plantuml-er.md) | ER по уровням | Модель данных ER |
+| [plantuml-special](plantuml-special.md) | entity/JSON/MindMap/Gantt | Синтаксис не-UML |
 | [plantuml-setup](plantuml-setup.md) | Skinparam, темы, установка | Оформление и установка PlantUML |
 
 ---
@@ -173,5 +174,5 @@ Component2 --> DB
 ## Связанные скиллы
 
 - [diagram-modeling](diagram-modeling.md), [plantuml-sequence](plantuml-sequence.md), [c4-plantuml](c4-plantuml.md)
-- [plantuml-activity](plantuml-activity.md), [plantuml-class](plantuml-class.md), [plantuml-state-component](plantuml-state-component.md), [plantuml-special](plantuml-special.md)
+- [plantuml-activity](plantuml-activity.md), [plantuml-class](plantuml-class.md), [plantuml-state-component](plantuml-state-component.md), [plantuml-er](plantuml-er.md), [plantuml-special](plantuml-special.md)
 - [plantuml-setup](plantuml-setup.md), [sequence-syntax](sequence-syntax.md), [c4-syntax](c4-syntax.md)

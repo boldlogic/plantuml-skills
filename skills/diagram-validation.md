@@ -16,7 +16,7 @@ description: "Проверка при изменении самих plantuml-ski
 | 4–5 | [Sequence](plantuml-sequence.md), [паттерны](sequence-patterns.md), [синтаксис](sequence-syntax.md) |
 | 6 | [Activity](plantuml-activity.md) |
 | 7 | [C4](c4-plantuml.md), [common-mistakes](c4-common-mistakes.md) согласованы с выбором уровней по задаче |
-| 8 | [ER](plantuml-special.md) |
+| 8 | [ER](plantuml-er.md), синтаксис [plantuml-special](plantuml-special.md) |
 | 9, 12 | [Deployment и State](plantuml-state-component.md) |
 | 10–11, 13 | [Сети, DFD, BPMN](plantuml-state-component.md) |
 | 21 | Режимы в общих правилах (без anonymize); sequence и type-навыки |

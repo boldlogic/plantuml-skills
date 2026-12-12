@@ -1,6 +1,6 @@
 ---
 name: plantuml-class
-description: "Диаграммы классов PlantUML: видимость, связи, мощности, стереотипы для ООП и доменной структуры классов. Use when: class diagram, ООП, модель типов/классов. Do not use: ER/физическая БД (plantuml-special); C4."
+description: "Диаграммы классов PlantUML: видимость, связи, мощности, стереотипы для ООП и доменной структуры классов. Use when: class diagram, ООП, модель типов/классов. Do not use: ER/физическая БД (plantuml-er); C4."
 ---
 
 # Синтаксис диаграмм классов
